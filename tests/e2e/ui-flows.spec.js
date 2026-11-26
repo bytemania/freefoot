@@ -384,7 +384,8 @@ test('Stats drawer updates live during the match, with the match minute', async 
   const read = async () => {
     const nums = await passesRow.locator('.stat-nums > span:not(.muted)').allTextContents();
     const head = (await header.textContent()) ?? '';
-    const m = head.match(/^(\d+)(?:\+(\d+))?' · H([12])$/);
+    // pt-PT (the default locale) labels the halves PT1 / PT2
+    const m = head.match(/^(\d+)(?:\+(\d+))?' · PT([12])$/);
     expect(m, `minute header "${head}"`).toBeTruthy();
     const minute = m ? Number(m[1]) + Number(m[2] ?? 0) : -1;
     return { passes: nums.reduce((s, n) => s + Number(n), 0), minute };

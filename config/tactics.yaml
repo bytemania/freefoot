@@ -74,100 +74,100 @@ formations:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: FB, attack: [0.42, 0.12], defend: [0.24, 0.14], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: CB, attack: [0.34, 0.38], defend: [0.2, 0.38], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.34, 0.62], defend: [0.2, 0.62], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.42, 0.88], defend: [0.24, 0.86], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.43, 0.38], defend: [0.31, 0.38], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.43, 0.62], defend: [0.31, 0.62], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
-      - {role: W, attack: [0.76, 0.14], defend: [0.48, 0.16], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
-      - {role: MF, attack: [0.66, 0.5], defend: [0.48, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
-      - {role: W, attack: [0.76, 0.86], defend: [0.48, 0.84], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
-      - {role: ST, attack: [0.85, 0.5], defend: [0.55, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: FB, attack: [0.43, 0.11], defend: [0.245, 0.13], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: CB, attack: [0.35, 0.38], defend: [0.205, 0.38], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.35, 0.62], defend: [0.205, 0.62], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: FB, attack: [0.43, 0.89], defend: [0.245, 0.87], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: MF, attack: [0.46, 0.38], defend: [0.315, 0.38], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.46, 0.62], defend: [0.315, 0.62], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: W, attack: [0.77, 0.13], defend: [0.485, 0.15], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: MF, attack: [0.68, 0.5], defend: [0.49, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: W, attack: [0.77, 0.87], defend: [0.485, 0.85], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: ST, attack: [0.86, 0.5], defend: [0.555, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
   4-1-2-1-2:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: FB, attack: [0.42, 0.12], defend: [0.24, 0.14], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: FB, attack: [0.43, 0.11], defend: [0.24, 0.12], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
       - {role: CB, attack: [0.34, 0.38], defend: [0.2, 0.38], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
       - {role: CB, attack: [0.34, 0.62], defend: [0.2, 0.62], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.42, 0.88], defend: [0.24, 0.86], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.42, 0.5], defend: [0.3, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.55, 0.32], defend: [0.4, 0.32], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.55, 0.68], defend: [0.4, 0.68], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.67, 0.5], defend: [0.49, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: FB, attack: [0.43, 0.89], defend: [0.24, 0.88], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: MF, attack: [0.43, 0.5], defend: [0.305, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.555, 0.3], defend: [0.4, 0.3], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.555, 0.7], defend: [0.4, 0.7], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.675, 0.5], defend: [0.49, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
       - {role: ST, attack: [0.85, 0.38], defend: [0.55, 0.38], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
       - {role: ST, attack: [0.85, 0.62], defend: [0.55, 0.62], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
   4-1-4-1:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: FB, attack: [0.42, 0.12], defend: [0.24, 0.14], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: CB, attack: [0.34, 0.38], defend: [0.2, 0.38], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.34, 0.62], defend: [0.2, 0.62], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.42, 0.88], defend: [0.24, 0.86], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.42, 0.5], defend: [0.3, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
-      - {role: W, attack: [0.66, 0.12], defend: [0.44, 0.14], follow: [0.4, 0.3], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.56, 0.36], defend: [0.41, 0.36], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.56, 0.64], defend: [0.41, 0.64], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: W, attack: [0.66, 0.88], defend: [0.44, 0.86], follow: [0.4, 0.3], pressZone: 12, markZone: 10}
-      - {role: ST, attack: [0.85, 0.5], defend: [0.55, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: FB, attack: [0.42, 0.08], defend: [0.24, 0.1], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: CB, attack: [0.34, 0.36], defend: [0.2, 0.36], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.34, 0.64], defend: [0.2, 0.64], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: FB, attack: [0.42, 0.92], defend: [0.24, 0.9], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: MF, attack: [0.5, 0.5], defend: [0.32, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: W, attack: [0.78, 0.12], defend: [0.44, 0.14], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: MF, attack: [0.55, 0.28], defend: [0.38, 0.36], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.55, 0.72], defend: [0.38, 0.64], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: W, attack: [0.78, 0.88], defend: [0.44, 0.86], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: ST, attack: [0.86, 0.5], defend: [0.55, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
   3-5-2:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: CB, attack: [0.34, 0.28], defend: [0.2, 0.28], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.33, 0.5], defend: [0.19, 0.5], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.34, 0.72], defend: [0.2, 0.72], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.54, 0.1], defend: [0.34, 0.12], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.43, 0.5], defend: [0.31, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.57, 0.34], defend: [0.42, 0.34], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.57, 0.66], defend: [0.42, 0.66], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: FB, attack: [0.54, 0.9], defend: [0.34, 0.88], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: ST, attack: [0.85, 0.38], defend: [0.55, 0.38], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
-      - {role: ST, attack: [0.85, 0.62], defend: [0.55, 0.62], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: CB, attack: [0.33, 0.29], defend: [0.195, 0.29], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.32, 0.5], defend: [0.185, 0.5], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.33, 0.71], defend: [0.195, 0.71], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: FB, attack: [0.56, 0.09], defend: [0.345, 0.11], follow: [0.3, 0.25], pressZone: 11, markZone: 9}
+      - {role: MF, attack: [0.42, 0.5], defend: [0.305, 0.5], follow: [0.4, 0.25], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.55, 0.33], defend: [0.41, 0.335], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.55, 0.67], defend: [0.41, 0.665], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: FB, attack: [0.56, 0.91], defend: [0.345, 0.89], follow: [0.3, 0.25], pressZone: 11, markZone: 9}
+      - {role: ST, attack: [0.84, 0.36], defend: [0.545, 0.37], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: ST, attack: [0.84, 0.64], defend: [0.545, 0.63], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
   3-4-3:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: CB, attack: [0.34, 0.28], defend: [0.2, 0.28], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.33, 0.5], defend: [0.19, 0.5], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.34, 0.72], defend: [0.2, 0.72], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.55, 0.1], defend: [0.35, 0.12], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.53, 0.38], defend: [0.38, 0.38], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.53, 0.62], defend: [0.38, 0.62], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: FB, attack: [0.55, 0.9], defend: [0.35, 0.88], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: W, attack: [0.78, 0.16], defend: [0.5, 0.18], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
-      - {role: ST, attack: [0.85, 0.5], defend: [0.55, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
-      - {role: W, attack: [0.78, 0.84], defend: [0.5, 0.82], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: CB, attack: [0.4, 0.28], defend: [0.24, 0.28], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.39, 0.5], defend: [0.23, 0.5], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.4, 0.72], defend: [0.24, 0.72], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: FB, attack: [0.63, 0.08], defend: [0.37, 0.1], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: MF, attack: [0.64, 0.38], defend: [0.44, 0.38], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.64, 0.62], defend: [0.44, 0.62], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: FB, attack: [0.63, 0.92], defend: [0.37, 0.9], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: W, attack: [0.82, 0.26], defend: [0.55, 0.24], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: ST, attack: [0.88, 0.5], defend: [0.58, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: W, attack: [0.82, 0.74], defend: [0.55, 0.76], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
   4-2-4:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: FB, attack: [0.42, 0.12], defend: [0.24, 0.14], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: CB, attack: [0.34, 0.38], defend: [0.2, 0.38], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.34, 0.62], defend: [0.2, 0.62], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.42, 0.88], defend: [0.24, 0.86], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.53, 0.38], defend: [0.38, 0.38], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.53, 0.62], defend: [0.38, 0.62], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: W, attack: [0.78, 0.14], defend: [0.5, 0.16], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
-      - {role: ST, attack: [0.85, 0.38], defend: [0.55, 0.38], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
-      - {role: ST, attack: [0.85, 0.62], defend: [0.55, 0.62], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
-      - {role: W, attack: [0.78, 0.86], defend: [0.5, 0.84], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: FB, attack: [0.44, 0.12], defend: [0.25, 0.14], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: CB, attack: [0.36, 0.38], defend: [0.21, 0.38], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: CB, attack: [0.36, 0.62], defend: [0.21, 0.62], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
+      - {role: FB, attack: [0.44, 0.88], defend: [0.25, 0.86], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: MF, attack: [0.56, 0.38], defend: [0.4, 0.38], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.56, 0.62], defend: [0.4, 0.62], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: W, attack: [0.77, 0.14], defend: [0.48, 0.16], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
+      - {role: ST, attack: [0.84, 0.37], defend: [0.54, 0.38], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: ST, attack: [0.84, 0.63], defend: [0.54, 0.62], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: W, attack: [0.77, 0.86], defend: [0.48, 0.84], follow: [0.35, 0.3], pressZone: 10, markZone: 8}
   5-4-1:
     reducedTo: {}
     slots:
       - {role: GK, attack: [0.04, 0.5], defend: [0.04, 0.5], follow: [0.08, 0.1], pressZone: 0, markZone: 0}
-      - {role: FB, attack: [0.42, 0.1], defend: [0.24, 0.12], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: CB, attack: [0.33, 0.3], defend: [0.19, 0.3], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.32, 0.5], defend: [0.18, 0.5], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: CB, attack: [0.33, 0.7], defend: [0.19, 0.7], follow: [0.25, 0.2], pressZone: 10, markZone: 10}
-      - {role: FB, attack: [0.42, 0.9], defend: [0.24, 0.88], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
-      - {role: W, attack: [0.6, 0.14], defend: [0.38, 0.16], follow: [0.4, 0.3], pressZone: 12, markZone: 10}
-      - {role: MF, attack: [0.49, 0.38], defend: [0.34, 0.38], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: MF, attack: [0.49, 0.62], defend: [0.34, 0.62], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
-      - {role: W, attack: [0.6, 0.86], defend: [0.38, 0.84], follow: [0.4, 0.3], pressZone: 12, markZone: 10}
-      - {role: ST, attack: [0.82, 0.5], defend: [0.52, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
+      - {role: FB, attack: [0.6, 0.08], defend: [0.31, 0.1], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: CB, attack: [0.46, 0.28], defend: [0.28, 0.28], follow: [0.25, 0.2], pressZone: 12, markZone: 11}
+      - {role: CB, attack: [0.45, 0.5], defend: [0.27, 0.5], follow: [0.25, 0.2], pressZone: 12, markZone: 11}
+      - {role: CB, attack: [0.46, 0.72], defend: [0.28, 0.72], follow: [0.25, 0.2], pressZone: 12, markZone: 11}
+      - {role: FB, attack: [0.6, 0.92], defend: [0.31, 0.9], follow: [0.3, 0.25], pressZone: 12, markZone: 10}
+      - {role: W, attack: [0.84, 0.28], defend: [0.44, 0.22], follow: [0.4, 0.3], pressZone: 12, markZone: 10}
+      - {role: MF, attack: [0.68, 0.38], defend: [0.44, 0.38], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: MF, attack: [0.68, 0.62], defend: [0.44, 0.62], follow: [0.4, 0.3], pressZone: 14, markZone: 12}
+      - {role: W, attack: [0.84, 0.72], defend: [0.44, 0.78], follow: [0.4, 0.3], pressZone: 12, markZone: 10}
+      - {role: ST, attack: [0.9, 0.5], defend: [0.6, 0.5], follow: [0.35, 0.2], pressZone: 10, markZone: 8}
 
 # Shape used when a team is reduced and its formation has no entry in reducedTo.
 emergencyShape: {ten: 4-4-1, nine: 4-3-1}
@@ -203,12 +203,12 @@ instructions:
     default: standard
     options:
       slow:
-        knobs: {settleMul: 1.3, holdAdd: 0.1, progressMul: 0.95, noiseMul: 0.95, drainMul: 0.96}
+        knobs: {settleMul: 1.26, holdAdd: 0.09, progressMul: 0.95, noiseMul: 0.91, drainMul: 0.95}
         upside: {metric: interceptionsSuffered, dir: down}
         downside: {metric: shots, dir: down}
       standard: {}
       fast:
-        knobs: {settleMul: 0.85, holdAdd: -0.1, progressMul: 1.15, throughPassAdd: 0.03, noiseMul: 1.05, drainMul: 1.04}
+        knobs: {settleMul: 0.9, holdAdd: -0.06, progressMul: 1.12, throughPassAdd: 0.04, noiseMul: 1.08, drainMul: 1.04}
         upside: {metric: progressivePasses, dir: up}
         downside: {metric: interceptionsSuffered, dir: up}
   directness:
@@ -229,12 +229,12 @@ instructions:
     default: mixed
     options:
       wings:
-        knobs: {widePassBias: 0.08, widthMul: 1.08}
+        knobs: {widePassBias: 0.05, widthMul: 1.04, transitionPushAdd: 2}
         upside: {metric: widePassShare, dir: up}
         downside: {metric: centralPassShare, dir: down}
       mixed: {}
       center:
-        knobs: {centerPassBias: 0.035, throughPassAdd: 0.1, widthMul: 0.96}
+        knobs: {centerPassBias: 0.04, throughPassAdd: 0.09, widthMul: 0.97}
         upside: {metric: centralPassShare, dir: up}
         downside: {metric: interceptionsSuffered, dir: up}
   attackTransition:
@@ -268,7 +268,7 @@ instructions:
     default: standard
     options:
       low:
-        knobs: {lineBackM: -1.75, lineMidM: -0.75, invitesThroughAdd: -0.15}
+        knobs: {lineBackM: -1.78, lineMidM: -1.7, invitesThroughAdd: -0.08}
         upside: {metric: oppThroughCompleted, dir: down}
         downside: {metric: oppShots, dir: up}
       standard: {}

@@ -3,6 +3,7 @@
  * added-time badge, and PT/EN language toggle.
  */
 import { View } from './View.js';
+import { periodKey } from '../../shared/matchMinute.js';
 
 const PARTIAL = `
 <div class="sb-bar">
@@ -66,7 +67,7 @@ export class ScoreboardView extends View {
     const scoreEl = this.root.querySelector('#sb-score');
     const clockEl = this.root.querySelector('#sb-clock');
     if (scoreEl) scoreEl.textContent = `${hScore} - ${aScore}`;
-    if (clockEl) clockEl.textContent = `${mm}:${ss}${added} · H${half}`;
+    if (clockEl) clockEl.textContent = `${mm}:${ss}${added} · ${this.locale.t(periodKey(half))}`;
   }
 
   destroy() {

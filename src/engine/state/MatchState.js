@@ -106,6 +106,7 @@ export class MatchState {
             tacticId: slot.tacticId,
             formationId: slot.formationId,
             instructions: Object.freeze({ ...(slot.instructions ?? {}) }),
+            ...(slot.customInstructions ? { customInstructions: Object.freeze({ ...slot.customInstructions }) } : {}),
             formFam: slot.formFam,
             instrFam: slot.instrFam,
           });
@@ -128,6 +129,7 @@ export class MatchState {
       team.players.forEach((p, i) => {
         const cold = Object.freeze({ ...p, shortName: p.shortName || formatShortName(p.name) });
         const player = new PlayerMatchState(t * PLAYERS_PER_TEAM + i, t, cold);
+        if (p.fitness !== undefined) player.fitness = p.fitness;
         player.baseMorale = initialMorale(p, team, tickConfig.weights.morale.neutral);
         const age = ageFactors(p.age, p.attributes.stamina, tickConfig.weights.fitness.age);
         player.ageDrain = age.drain;

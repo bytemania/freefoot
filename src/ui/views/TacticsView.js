@@ -10,7 +10,7 @@
 import { View } from './View.js';
 import { formatCommandError } from './ManagerView.js';
 import { defaultInstructions, normalizeInstructions } from '../../engine/tactics/Instructions.js';
-import { deriveEffectiveFamiliarity } from '../../engine/tactics/Familiarity.js';
+import { deriveEffectiveFamiliarity, preparedInstructions } from '../../engine/tactics/Familiarity.js';
 import { computeOptimalSlotAssignments } from '../../engine/tactics/Formation.js';
 import { pendingInstructions, pendingPlanSwitch } from '../../runtime/managerPending.js';
 
@@ -121,11 +121,11 @@ export class TacticsView extends View {
     const team = this.#team();
     if (team?.tacticalPlans) {
       if (this.stagedPlan !== null) {
-        return normalizeInstructions(this.cfg, this.#planSlot(this.stagedPlan)?.instructions);
+        return normalizeInstructions(this.cfg, preparedInstructions(this.#planSlot(this.stagedPlan)));
       }
       if (this.pending !== null) return this.pending;
       if (this.pendingPlan !== null) {
-        return normalizeInstructions(this.cfg, this.#planSlot(this.pendingPlan.plan)?.instructions);
+        return normalizeInstructions(this.cfg, preparedInstructions(this.#planSlot(this.pendingPlan.plan)));
       }
       return this.current;
     }
@@ -225,8 +225,8 @@ export class TacticsView extends View {
         return;
       }
       this.stagedPlan = null;
-      const trained = normalizeInstructions(this.cfg, targetSlot?.instructions);
-      if (this.draft !== null && !sameInstructions(this.draft, trained)) {
+      const prepared = normalizeInstructions(this.cfg, preparedInstructions(targetSlot));
+      if (this.draft !== null && !sameInstructions(this.draft, prepared)) {
         const res2 = this.onCommand({
           issuer: 'human',
           type: 'SET_INSTRUCTIONS',
@@ -374,7 +374,7 @@ export class TacticsView extends View {
             const isActive = team.activePlan === planKey;
             const isPending = pendingPlan?.plan === planKey;
             const isStaged = this.stagedPlan === planKey;
-            const fam = deriveEffectiveFamiliarity(this.cfg, slot, isActive ? this.current : slot.instructions);
+            const fam = deriveEffectiveFamiliarity(this.cfg, slot, isActive ? this.current : preparedInstructions(slot));
             const planLabel = t(planKey === 'A' ? 'tacticPlan.planA' : 'tacticPlan.planB');
             const presetName = t(`tacticPresets.${slot.tacticId}`);
             const formName = this.#formationLabel(slot.formationId);

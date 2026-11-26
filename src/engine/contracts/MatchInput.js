@@ -2,6 +2,7 @@
  * MatchInput contract and validation (design item 28).
  */
 import { normalizeInstructions, validateInstructions } from '../tactics/Instructions.js';
+import { preparedInstructions } from '../tactics/Familiarity.js';
 
 /** Attribute groups. Goalkeeping counts as physical for fitness and injuries. */
 export const ATTRIBUTE_GROUPS = Object.freeze({
@@ -49,12 +50,15 @@ export function formatShortName(name) {
  * @property {string} role
  * @property {Attributes} attributes
  * @property {number} [morale] 0-100 (75 neutral); overrides the team's morale
+ * @property {number} [fitness] 0.1-1.0 (1 when omitted); starting match fitness (Phase 2A carryover)
  * @property {number} [age] years, an integer 15-50 (25 when omitted); drives the age fatigue curve
  *
  * @typedef {object} TacticalPlanSlot
  * @property {string} tacticId
  * @property {string} formationId
- * @property {Record<string, string>} instructions
+ * @property {Record<string, string>} instructions the plan's trained profile (familiarity deviations count against it)
+ * @property {Record<string, string>} [customInstructions] the manager's pre-match tweaks the plan is played with
+ *   (kick-off for Plan A, on every switch to the plan); omitted when the plan is played as trained
  * @property {number} formFam 0-100
  * @property {number} instrFam 0-100
  *
@@ -153,29 +157,28 @@ export function validateMatchInput(input, config) {
           }
           const instrCode = validateInstructions(config?.tactics?.instructions, slot.instructions);
           if (instrCode !== null) errors.push(`${at}.instructions: ${instrCode}`);
+          if (slot.customInstructions !== undefined) {
+            const customCode = validateInstructions(config?.tactics?.instructions, slot.customInstructions);
+            if (customCode !== null) errors.push(`${at}.customInstructions: ${customCode}`);
+          }
           if (!isMorale(slot.formFam)) errors.push(`${at}.formFam must be a number 0-100`);
           if (!isMorale(slot.instrFam)) errors.push(`${at}.instrFam must be a number 0-100`);
         }
         if (tp.planA && tp.planB && typeof tp.planA === 'object' && typeof tp.planB === 'object') {
-          if (tp.planA.tacticId && tp.planB.tacticId && tp.planA.tacticId === tp.planB.tacticId) {
-            errors.push(`${side}.tacticalPlans.planB.tacticId must differ from planA.tacticId`);
-          }
           if (tp.planA.formationId !== team.formationId) {
             errors.push(`${side}.tacticalPlans.planA.formationId must match ${side}.formationId`);
           }
           const instrCfg = config?.tactics?.instructions;
+          const prepared = preparedInstructions(tp.planA);
           if (
             instrCfg &&
-            validateInstructions(instrCfg, tp.planA.instructions) === null &&
+            validateInstructions(instrCfg, prepared) === null &&
             (team.instructions === undefined || validateInstructions(instrCfg, team.instructions) === null)
           ) {
-            const normA = normalizeInstructions(instrCfg, tp.planA.instructions);
+            const normA = normalizeInstructions(instrCfg, prepared);
             const normTeam = normalizeInstructions(instrCfg, team.instructions);
-            for (const id of Object.keys(normA)) {
-              if (normA[id] !== normTeam[id]) {
-                errors.push(`${side}.tacticalPlans.planA.instructions.${id} must match ${side}.instructions`);
-                break;
-              }
+            if (Object.keys(normA).some((id) => normA[id] !== normTeam[id])) {
+              errors.push(`${side}.instructions must match tacticalPlans.planA.customInstructions (or planA.instructions)`);
             }
           }
         }
@@ -207,6 +210,9 @@ export function validateMatchInput(input, config) {
       if (p.gender !== 'masc' && p.gender !== 'fem') errors.push(`${at}.gender must be "masc" or "fem"`);
       if (!(p.role in roles)) errors.push(`${at}.role "${p.role}" is unknown`);
       if (p.morale !== undefined && !isMorale(p.morale)) errors.push(`${at}.morale must be a number 0-100`);
+      if (p.fitness !== undefined && (typeof p.fitness !== 'number' || !Number.isFinite(p.fitness) || p.fitness < 0.1 || p.fitness > 1)) {
+        errors.push(`${at}.fitness must be a number 0.1-1`);
+      }
       if (p.age !== undefined && (!Number.isInteger(p.age) || p.age < 15 || p.age > 50)) errors.push(`${at}.age must be an integer 15-50`);
       for (const attr of ATTRIBUTES) {
         const v = p.attributes?.[attr];

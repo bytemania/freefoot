@@ -181,6 +181,10 @@ if (existsSync(path.join(configDir, 'var.yaml'))) single.var = load('var.yaml', 
 if (existsSync(path.join(configDir, 'tactical-presets.yaml'))) {
   single.tacticalPresets = load('tactical-presets.yaml', 'tactical-presets');
 }
+// Optional: Career Mode league & clubs (Phase 2A).
+if (existsSync(path.join(configDir, 'career/league.yaml'))) {
+  single.careerLeague = load('career/league.yaml', 'league');
+}
 
 /** @type {Record<string, Source | undefined>} */
 const commentary = {};
@@ -209,6 +213,7 @@ const dataOf = (source) => source?.data;
 const events = dataOf(single.events);
 const tactics = dataOf(single.tactics);
 const tacticalPresets = dataOf(single.tacticalPresets);
+const careerLeague = dataOf(single.careerLeague);
 const roles = dataOf(single.roles);
 const targets = dataOf(single.targets);
 
@@ -358,9 +363,42 @@ if (tacticalPresets && tactics) {
       report(single.tacticalPresets, 'tactical-presets.yaml', ['defaultSlots', slot], `unknown preset "${id}"`);
     }
   }
-  if (tacticalPresets.defaultSlots.planA === tacticalPresets.defaultSlots.planB) {
-    report(single.tacticalPresets, 'tactical-presets.yaml', ['defaultSlots', 'planB'], 'defaultSlots.planB must differ from defaultSlots.planA');
+}
+
+// Career Mode league: club count matches teamCount, rosterTemplate sums to >= 18, club ids/shortNames unique,
+// Plan A/B presets exist, and optional squadFile references exist in config/squads/.
+if (careerLeague) {
+  const rel = 'career/league.yaml';
+  if (careerLeague.clubs.length !== careerLeague.teamCount) {
+    report(single.careerLeague, rel, ['clubs'], `clubs has ${careerLeague.clubs.length} entries, expected teamCount (${careerLeague.teamCount})`);
   }
+  const tplTotal = Object.values(/** @type {Record<string, number>} */ (careerLeague.rosterTemplate)).reduce((a, b) => a + b, 0);
+  if (tplTotal < 18) {
+    report(single.careerLeague, rel, ['rosterTemplate'], `rosterTemplate sums to ${tplTotal}, expected at least 18`);
+  }
+  if (careerLeague.recovery.moraleMin > careerLeague.recovery.moraleMax) {
+    report(single.careerLeague, rel, ['recovery', 'moraleMin'], 'moraleMin must be <= moraleMax');
+  }
+  const presetIds = new Set((tacticalPresets?.presets ?? []).map((/** @type {any} */ p) => p.id));
+  const clubIds = new Set();
+  const shortNames = new Set();
+  careerLeague.clubs.forEach((/** @type {any} */ club, /** @type {number} */ i) => {
+    const at = ['clubs', i];
+    if (clubIds.has(club.id)) report(single.careerLeague, rel, [...at, 'id'], `duplicate club id "${club.id}"`);
+    clubIds.add(club.id);
+    if (shortNames.has(club.shortName)) report(single.careerLeague, rel, [...at, 'shortName'], `duplicate club shortName "${club.shortName}"`);
+    shortNames.add(club.shortName);
+    if (tacticalPresets) {
+      for (const slot of ['planA', 'planB']) {
+        if (!presetIds.has(club[slot])) {
+          report(single.careerLeague, rel, [...at, slot], `unknown tactical preset "${club[slot]}"`);
+        }
+      }
+    }
+    if (club.squadFile !== undefined && !(club.squadFile in squads)) {
+      report(single.careerLeague, rel, [...at, 'squadFile'], `unknown squad file "${club.squadFile}"`);
+    }
+  });
 }
 
 const aiCoach = dataOf(single.aiCoach);
@@ -569,9 +607,9 @@ if (tacticalPresets) {
     'dropsTo', 'partBelowMin', 'outOfPositionCount',
   ];
   const PRE_MATCH_KEYS = [
-    'title', 'tabTactics', 'tabSquad', 'assignPlanA', 'assignPlanB',
+    'title', 'tabTactics', 'tabSquad', 'formationPhilosophy', 'philosophyFamNote', 'formationFamNote',
     'previewPlanA', 'previewPlanB', 'startingXI', 'bench', 'autoPick',
-    'kickOff', 'planMustDiffer', 'inMatchNote',
+    'kickOff', 'inMatchNote',
   ];
   const MATCH_REPORT_KEYS = [
     'title', 'tabSummary', 'tabEventsStats', 'tabRatings', 'motm',
@@ -608,6 +646,28 @@ if (tacticalPresets) {
         if (typeof data[/** @type {string} */ (group)]?.[k] !== 'string') {
           report(uiStrings[locale], rel, data[/** @type {string} */ (group)] ? [/** @type {string} */ (group)] : [], `missing ${group} key "${k}"`);
         }
+      }
+    }
+  }
+}
+
+if (careerLeague) {
+  const CAREER_KEYS = [
+    'entryBtn', 'quickMatchBtn', 'title', 'slotsSubtitle', 'noCareers', 'continueBtn', 'deleteBtn',
+    'newCareerTitle', 'slotsFullNote', 'chooseClub', 'startCareerBtn', 'seasonRound', 'seasonFinished',
+    'tabTable', 'tabFixtures', 'tabSquad', 'prepareMatchBtn', 'startNextSeasonBtn', 'nextOpponent',
+    'venueHome', 'venueAway', 'colPos', 'colClub', 'colPlayed', 'colWon', 'colDrawn', 'colLost',
+    'colGd', 'colPts', 'roundHeader', 'topScorers', 'roundResults', 'tablePosition', 'backToSeason',
+    'backToCareers', 'reserves', 'unavailable', 'suspendedTag', 'injuredTag', 'yellowWarn',
+    'careerCarryoverNote', 'championBanner', 'seasonHistory',
+  ];
+  for (const locale of LOCALES) {
+    const data = dataOf(uiStrings[locale]);
+    if (!data) continue;
+    const rel = `ui-strings/${locale}.yaml`;
+    for (const k of CAREER_KEYS) {
+      if (typeof data.career?.[k] !== 'string') {
+        report(uiStrings[locale], rel, data.career ? ['career'] : [], `missing career key "${k}"`);
       }
     }
   }
@@ -668,6 +728,7 @@ const config = {
   ...(shouts ? { shouts } : {}),
   ...(varCfg ? { var: varCfg } : {}),
   ...(tacticalPresets ? { tacticalPresets } : {}),
+  ...(careerLeague ? { career: { league: careerLeague } } : {}),
   events,
   xg: single.xg?.data,
   playback: single.playback?.data,

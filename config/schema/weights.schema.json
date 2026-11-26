@@ -660,6 +660,42 @@
       ],
       "additionalProperties": false
     },
+    "penalty": {
+      "type": "object",
+      "properties": {
+        "aimInset": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "aimZ": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "r0": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "p0": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "p1": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "p2": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "p3": {
+          "$ref": "#/$defs/coefficient"
+        }
+      },
+      "required": [
+        "aimInset",
+        "aimZ",
+        "r0",
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "additionalProperties": false
+    },
     "keeper": {
       "type": "object",
       "properties": {
@@ -1773,6 +1809,7 @@
     "aerial",
     "shot",
     "save",
+    "penalty",
     "keeper",
     "contest",
     "movement",

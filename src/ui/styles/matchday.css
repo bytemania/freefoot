@@ -99,58 +99,128 @@
   color: #f87171;
 }
 
-/* Pre-Match Tactics tab */
-.pm-note {
-  margin: 0 0 8px;
-  font-size: 11px;
-}
-
-.pm-presets {
+/* Pre-Match Tactics tab: Plan A / Plan B editor (style, formation, team instructions) */
+.pm-plan-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin: -2px 0 10px;
 }
 
-.pm-preset-card {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 10px;
+.pm-plan-tab {
+  flex: 1 1 0;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  padding: 10px 6px 9px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pm-plan-tab.is-active {
+  color: var(--text);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.pm-plan-fam {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 10px;
 }
 
-.pm-preset-card.is-plan-a {
-  border-color: #38bdf8;
-}
-
-.pm-preset-card.is-plan-b {
-  border-color: #a78bfa;
-}
-
-.pm-preset-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.pm-preset-title {
+.pm-plan-fam-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
-  font-size: 13px;
+  gap: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.pm-form-tag {
+.pm-plan-fam-parts {
+  margin-left: auto;
   font-size: 11px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--bg);
+  font-weight: 500;
+}
+
+.pm-plan-fam .tac-fam-preview {
+  margin: 0;
+}
+
+.pm-card {
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  color: var(--muted);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.pm-card-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Style (tactical preset) chips */
+.pm-styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pm-style {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pm-style.is-active {
+  background: #2f7fc1;
+  border-color: #2f7fc1;
+  font-weight: 700;
+}
+
+.pm-style.is-active .pm-style-fam {
+  color: #e0f2fe;
+}
+
+.pm-style:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pm-style-fam {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pm-style-hint {
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.pm-fam-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+/* Philosophy chips sit under the formation grid in the shared Formation/Philosophy card */
+#pm-formation-philosophy .pm-styles {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .pm-slot-badge {
@@ -173,20 +243,93 @@
   border: 1px solid #a78bfa;
 }
 
-.pm-fam-summary {
-  background: transparent;
-  border: none;
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px;
+/* Formation grid */
+.pm-formations {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.pm-preset-hint {
+.pm-formation {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 4px 5px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.pm-formation.is-active {
+  background: rgba(56, 189, 248, 0.14);
+  border: 2px solid var(--accent);
+  padding: 6px 3px 4px;
+}
+
+.pm-formation-shape {
+  position: relative;
+  width: 52px;
+  height: 56px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.pm-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+
+.pm-dot.is-gk {
+  background: #94a3b8;
+}
+
+.pm-formation-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.pm-formation-fam {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.pm-formation.is-style::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.pm-plan-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.pm-plan-actions .btn {
+  min-width: 96px;
+}
+
+.pm-note {
+  margin: 0 0 8px;
   font-size: 11px;
 }
 
@@ -225,29 +368,10 @@
   pointer-events: none;
 }
 
-.pm-fam-breakdown {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  font-size: 11px;
-  color: var(--muted);
-  padding: 4px 6px;
-  background: var(--bg);
-  border-radius: 5px;
-}
-
-.pm-fam-cap {
-  width: 100%;
-  color: #facc15;
-}
-
-.pm-preset-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.pm-preset-actions .btn {
-  flex: 1 1 0;
+@media (max-width: 380px) {
+  .pm-formations {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Pre-Match Squad tab */
@@ -292,6 +416,247 @@
 
 .pm-node.is-oop {
   border-color: #f59e0b;
+}
+
+/* Career Mode Phase 2A styles (CareerSelectView, SeasonHubView, PreMatch reserves) */
+.md-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.car-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.car-empty {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.car-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.car-slot-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.car-slot-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.car-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.car-club-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+@media (max-width: 420px) {
+  .car-club-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.car-club-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.car-club-chip.is-active {
+  border-color: var(--accent, #3b82f6);
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.car-club-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+
+.car-start-bar {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sea-table tr.is-user-club {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.sea-table tr.is-champ td:first-child {
+  border-left: 3px solid #eab308;
+}
+
+.sea-table tr.is-cont td:first-child {
+  border-left: 3px solid #22c55e;
+}
+
+.sea-table tr.is-rel td:first-child {
+  border-left: 3px solid #ef4444;
+}
+
+.sea-form-cell {
+  white-space: nowrap;
+}
+
+.sea-form {
+  display: inline-block;
+  width: 15px;
+  text-align: center;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.sea-form.is-w {
+  background: rgba(34, 197, 94, 0.25);
+  color: #4ade80;
+}
+
+.sea-form.is-d {
+  background: rgba(234, 179, 8, 0.25);
+  color: #facc15;
+}
+
+.sea-form.is-l {
+  background: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+}
+
+.sea-round-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.sea-fix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sea-fix-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: var(--bg);
+}
+
+.sea-fix-row.is-user-club {
+  border: 1px solid var(--accent, #3b82f6);
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.sea-fix-home {
+  text-align: right;
+}
+
+.sea-fix-away {
+  text-align: left;
+}
+
+.sea-fix-score {
+  min-width: 44px;
+  text-align: center;
+}
+
+.sea-leaders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.sea-leader-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sea-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  margin-left: 3px;
+}
+
+.sea-badge.is-susp {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+.sea-badge.is-inj {
+  background: rgba(249, 115, 22, 0.25);
+  color: #fdba74;
+}
+
+.sea-badge.is-yc {
+  background: rgba(234, 179, 8, 0.25);
+  color: #fde047;
+}
+
+.sea-champ-banner {
+  border-color: #eab308;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rep-career-pos {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 4px 0 8px;
+}
+
+.pm-extra-head {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 11px;
+}
+
+.pm-bench-row.is-unavailable {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .pm-oop-dot {

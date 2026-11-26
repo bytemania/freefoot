@@ -24,10 +24,12 @@ import { MatchController } from '../runtime/MatchController.js';
 import { pendingPlanSwitch } from '../runtime/managerPending.js';
 import { createDefaultMatchInput } from '../runtime/matchday/MatchdayBuilder.js';
 import { MatchdaySession } from '../runtime/matchday/MatchdaySession.js';
+import { CareerSession } from '../runtime/career/CareerSession.js';
 import { matchSeedFrom } from '../runtime/matchSeed.js';
 import { capacitorStorage } from '../runtime/storage.js';
 import { generateSquad } from '../shared/squadgen.js';
 import { BenchView } from './views/BenchView.js';
+import { CareerSelectView } from './views/CareerSelectView.js';
 import { CommentaryView } from './views/CommentaryView.js';
 import { ControlsView } from './views/ControlsView.js';
 import { DebugInspectorView } from './views/DebugInspectorView.js';
@@ -38,6 +40,7 @@ import { PitchCanvasView } from './views/PitchCanvasView.js';
 import { PostMatchReportView } from './views/PostMatchReportView.js';
 import { PreMatchView } from './views/PreMatchView.js';
 import { ScoreboardView } from './views/ScoreboardView.js';
+import { SeasonHubView } from './views/SeasonHubView.js';
 import { StatsView } from './views/StatsView.js';
 import { TacticsView } from './views/TacticsView.js';
 import { ShoutsView } from './views/ShoutsView.js';
@@ -59,6 +62,12 @@ const session = new MatchdaySession({
   storage,
   search: window.location.search,
 });
+const careerSession = new CareerSession({
+  config,
+  configHash,
+  baseSquads: { 'sample-home': homeSquad, 'sample-away': awaySquad },
+  storage,
+});
 
 /** @type {(() => void) | null} */
 let teardownRoute = null;
@@ -68,6 +77,9 @@ function routeKind(hash) {
   const clean = hash.replace(/^#/, '');
   if (clean === 'bench') return 'bench';
   if (clean.startsWith('seed=')) return 'debug';
+  if (clean === 'career') return 'career';
+  if (clean === 'season') return 'season';
+  if (clean === 'career-prematch') return 'career-prematch';
   if (clean === 'match') return 'match';
   if (clean === 'report') return 'report';
   return 'prematch';
@@ -231,13 +243,105 @@ function mountDebugRoute() {
   };
 }
 
-/** Mounts Pre-Match setup screen (`""` or `#prematch`). */
+/** Mounts Career Mode slot selector (`#career`). */
+async function mountCareerRoute() {
+  const idx = await careerSession.listCareers();
+  appRoot.innerHTML = '<div id="career-mount" class="matchday-route"></div>';
+  const view = new CareerSelectView({
+    locale,
+    session: careerSession,
+    config,
+    slots: idx.slots,
+    onOpenCareer: async (careerId) => {
+      if (await careerSession.loadCareer(careerId)) window.location.hash = '#season';
+    },
+    onStartCareer: async (clubId) => {
+      await careerSession.createCareer({ clubId });
+      window.location.hash = '#season';
+    },
+    onDeleteCareer: async (careerId) => {
+      const updated = await careerSession.deleteCareer(careerId);
+      view.setSlots(updated.slots);
+    },
+    onQuickMatch: () => {
+      careerSession.latestRoundSummary = null;
+      window.location.hash = '#prematch';
+    },
+  });
+  view.mount(/** @type {HTMLElement} */ (document.getElementById('career-mount')));
+  teardownRoute = () => view.destroy();
+}
+
+/** Mounts Career Mode Season Hub (`#season`). */
+async function mountSeasonRoute() {
+  if (!careerSession.save) {
+    const idx = await careerSession.listCareers();
+    if (idx.activeCareerId && (await careerSession.loadCareer(idx.activeCareerId))) {
+      // Loaded active career
+    } else {
+      window.location.hash = '#career';
+      return;
+    }
+  }
+  appRoot.innerHTML = '<div id="season-mount" class="matchday-route"></div>';
+  const view = new SeasonHubView({
+    locale,
+    session: careerSession,
+    config,
+    onPrepareMatch: () => {
+      careerSession.prepareNextMatchday();
+      window.location.hash = '#career-prematch';
+    },
+    onStartNextSeason: async () => {
+      await careerSession.startNextSeason();
+      mountCurrentRoute();
+    },
+    onOpenCareers: () => {
+      window.location.hash = '#career';
+    },
+  });
+  view.mount(/** @type {HTMLElement} */ (document.getElementById('season-mount')));
+  teardownRoute = () => view.destroy();
+}
+
+/** Mounts Career Mode Pre-Match setup (`#career-prematch`). */
+function mountCareerPreMatchRoute() {
+  const nextFix = careerSession.getNextUserFixture();
+  if (!careerSession.save || !nextFix) {
+    window.location.hash = '#season';
+    return;
+  }
+  const homeClub = careerSession.clubById(nextFix.homeClubId);
+  const awayClub = careerSession.clubById(nextFix.awayClubId);
+  const roundLabel = locale.t('career.roundHeader', { round: nextFix.round });
+  appRoot.innerHTML = '<div id="prematch-mount" class="matchday-route"></div>';
+  const view = new PreMatchView({
+    locale,
+    session: careerSession,
+    config,
+    careerMode: true,
+    matchupLabel: `${roundLabel} · ${homeClub?.name ?? nextFix.homeClubId} vs ${awayClub?.name ?? nextFix.awayClubId}`,
+    onBackToSeason: () => {
+      window.location.hash = '#season';
+    },
+    onKickOff: () => {
+      careerSession.prepareKickOff();
+      window.location.hash = '#match';
+    },
+  });
+  view.mount(/** @type {HTMLElement} */ (document.getElementById('prematch-mount')));
+  teardownRoute = () => view.destroy();
+}
+
+/** Mounts Pre-Match setup screen (`""` or `#prematch`, Phase 1 Quick Match). */
 function mountPreMatchRoute() {
+  careerSession.latestRoundSummary = null;
   appRoot.innerHTML = '<div id="prematch-mount" class="matchday-route"></div>';
   const view = new PreMatchView({
     locale,
     session,
     config,
+    onOpenCareer: config.career?.league ? () => (window.location.hash = '#career') : null,
     onKickOff: () => {
       session.prepareKickOff();
       window.location.hash = '#match';
@@ -247,8 +351,26 @@ function mountPreMatchRoute() {
   teardownRoute = () => view.destroy();
 }
 
-/** Mounts Post-Match Report screen (`#report`). */
+/** Mounts Post-Match Report screen (`#report`, Career Mode or Quick Match). */
 function mountReportRoute() {
+  if (careerSession.latestRoundSummary !== null && careerSession.save !== null) {
+    const cs = careerSession.latestRoundSummary;
+    appRoot.innerHTML = '<div id="report-mount" class="matchday-route"></div>';
+    const view = new PostMatchReportView({
+      locale,
+      report: cs.report,
+      config,
+      careerSummary: cs,
+      userClubId: careerSession.save.userClubId,
+      onNextMatch: () => {
+        careerSession.latestRoundSummary = null;
+        window.location.hash = '#season';
+      },
+    });
+    view.mount(/** @type {HTMLElement} */ (document.getElementById('report-mount')));
+    teardownRoute = () => view.destroy();
+    return;
+  }
   if (session.latestReport === null) {
     window.location.hash = '#prematch';
     return;
@@ -269,9 +391,15 @@ function mountReportRoute() {
 
 /** Mounts the main v1 portrait Full Match & Best Moments UI. */
 async function mountMatchRoute() {
-  const sessionInput = session.consumeMatchInput();
+  const careerInput = careerSession.consumeMatchInput();
+  const fromCareer = careerInput !== null;
+  const sessionInput = fromCareer ? null : session.consumeMatchInput();
   const fromPreMatch = sessionInput !== null;
-  if (!fromPreMatch && session.latestReport !== null) {
+  if (!fromCareer && !fromPreMatch && careerSession.latestRoundSummary !== null) {
+    window.location.hash = '#season';
+    return;
+  }
+  if (!fromCareer && !fromPreMatch && session.latestReport !== null) {
     window.location.hash = '#prematch';
     return;
   }
@@ -313,7 +441,8 @@ async function mountMatchRoute() {
     return (buf[0] % 999999) + 1;
   });
 
-  const input = sessionInput ?? createDefaultMatchInput({ seed: matchSeed, configHash, homeSquad, awaySquad });
+  const input = careerInput ?? sessionInput ?? createDefaultMatchInput({ seed: matchSeed, configHash, homeSquad, awaySquad });
+  const humanTeamIndex = input.away.controlledBy === 'human' && input.home.controlledBy !== 'human' ? 1 : 0;
 
   const statsDrawer = new Drawer(/** @type {HTMLElement} */ (document.getElementById('stats-drawer')));
   const mgrDrawer = new Drawer(/** @type {HTMLElement} */ (document.getElementById('mgr-drawer')));
@@ -335,14 +464,14 @@ async function mountMatchRoute() {
 
   const mgrView = new ManagerView({
     locale,
-    teamIndex: 0,
+    teamIndex: humanTeamIndex,
     onCommand: (cmd) => ctrl.queueCommand(cmd),
   });
 
   const tacView = new TacticsView({
     locale,
     instructions: config.tactics.instructions,
-    teamIndex: 0,
+    teamIndex: humanTeamIndex,
     onCommand: (cmd) => ctrl.queueCommand(cmd),
   });
   /** Closes the Tactics panel, dropping anything staged in it. */
@@ -356,7 +485,7 @@ async function mountMatchRoute() {
   const shView = new ShoutsView({
     locale,
     shouts: config.shouts?.shouts ?? {},
-    teamIndex: 0,
+    teamIndex: humanTeamIndex,
     onCommand: (cmd) => ctrl.queueCommand(cmd),
   });
   /** Closes the Shouts panel. */
@@ -458,7 +587,7 @@ async function mountMatchRoute() {
   const planHudEl = document.getElementById('plan-hud-pill');
   const syncPlanHud = () => {
     if (!planHudEl || !ctrl) return;
-    const plan = pendingPlanSwitch(ctrl.engine.state, 0);
+    const plan = pendingPlanSwitch(ctrl.engine.state, humanTeamIndex);
     if (!plan) {
       planHudEl.classList.add('is-hidden');
       planHudEl.innerHTML = '';
@@ -472,7 +601,7 @@ async function mountMatchRoute() {
   planHudEl?.addEventListener('click', (ev) => {
     const target = /** @type {HTMLElement | null} */ (ev.target);
     if (target?.closest?.('[data-cancel-plan-hud]')) {
-      ctrl.queueCommand({ issuer: 'human', type: 'CANCEL_TACTIC_PLAN', teamIndex: 0, payload: {} });
+      ctrl.queueCommand({ issuer: 'human', type: 'CANCEL_TACTIC_PLAN', teamIndex: humanTeamIndex, payload: {} });
     }
   });
 
@@ -541,7 +670,11 @@ async function mountMatchRoute() {
           actions: [{ label: locale.t('buttons.continue'), primary: true, onClick: () => ctrl.continue() }],
         });
       } else if (frame.playbackState === 'FULL_TIME') {
-        if (fromPreMatch) {
+        if (fromCareer) {
+          void careerSession.commitRound(input, ctrl.engine.getResult()).then(() => {
+            window.location.hash = '#report';
+          });
+        } else if (fromPreMatch) {
           void session.completeMatch(input, ctrl.engine.getResult());
           window.location.hash = '#report';
         } else {
@@ -602,6 +735,9 @@ function mountCurrentRoute() {
   const kind = routeKind(window.location.hash);
   if (kind === 'bench') mountBenchRoute();
   else if (kind === 'debug') mountDebugRoute();
+  else if (kind === 'career') void mountCareerRoute();
+  else if (kind === 'season') void mountSeasonRoute();
+  else if (kind === 'career-prematch') mountCareerPreMatchRoute();
   else if (kind === 'match') void mountMatchRoute();
   else if (kind === 'report') mountReportRoute();
   else mountPreMatchRoute();

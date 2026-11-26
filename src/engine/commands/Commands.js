@@ -9,6 +9,7 @@ import { performSubstitution, applyQueuedSubstitutions } from '../restarts/Resta
 import { benchOf, leavePitch, standInKeeper, substitutionsLeft, substitutionWindowsExhausted } from './Forced.js';
 import { normalizeInstructions, setInstructions, validateInstructions } from '../tactics/Instructions.js';
 import { issueShout, shoutRefusal } from '../tactics/Shouts.js';
+import { preparedInstructions } from '../tactics/Familiarity.js';
 
 export const COMMAND_TYPES = Object.freeze([
   'SUBSTITUTE',
@@ -296,7 +297,7 @@ function flushPostSubTactics(state, atStoppage) {
       let onPitch = 0;
       for (let i = cmd.teamIndex * 18; i < (cmd.teamIndex + 1) * 18; i++) if (state.players[i].onPitch === 1) onPitch++;
       if (onPitch < 11) reduce(state, team);
-      setInstructions(state.config.tactics.instructions, team, slot.instructions);
+      setInstructions(state.config.tactics.instructions, team, preparedInstructions(slot));
       state.emit('FORMATION_CHANGE', {
         teamIndex: cmd.teamIndex,
         meta: { formationId: team.formationId, baseFormationId: slot.formationId, plan, tacticId: slot.tacticId },

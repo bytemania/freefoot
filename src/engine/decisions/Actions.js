@@ -11,7 +11,7 @@ import { bodyRandom } from '../rng/streams.js';
 import { angleToPosts, inCone, distSqPointSegment, closestPointOnSegment } from '../math/geom.js';
 import { passOutcome } from '../resolve/passing.js';
 import { contestOutcome } from '../resolve/duels.js';
-import { shotPlacement, saveOutcome } from '../resolve/shooting.js';
+import { shotPlacement, saveOutcome, penaltySaveOutcome } from '../resolve/shooting.js';
 import { xg as xgModel, psxg as psxgModel } from '../xg/ShotModels.js';
 import { judgeOffside } from '../officiating/Referee.js';
 import { varOnGoal, varTrackPass } from '../officiating/VarSystem.js';
@@ -315,14 +315,22 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
   const skill = header ? heading : finishing;
   const nSkill = (skill - 10) / 10;
   // Aim: the far post when the angle is wide enough, otherwise the corner further from the keeper.
+  // A penalty taker picks a side and aims `penalty.aimInset` inside the post, low (weights.yaml `penalty`).
   const post = HALF_GOAL - 0.5;
   let aimY;
-  if (angle >= s.thetaFar) aimY = p.y > GOAL_Y ? -post : post;
-  else aimY = keeper !== null && keeper.y > GOAL_Y ? -post : post;
-  const aimZ = finishing >= s.aimZFinishingMin ? s.aimZFinishing : s.aimZ;
+  let aimZ;
+  if (penalty) {
+    const side = nextFloat(state.rng) < 0.5 ? -1 : 1;
+    aimY = side * (HALF_GOAL - k.penalty.aimInset);
+    aimZ = k.penalty.aimZ;
+  } else {
+    if (angle >= s.thetaFar) aimY = p.y > GOAL_Y ? -post : post;
+    else aimY = keeper !== null && keeper.y > GOAL_Y ? -post : post;
+    aimZ = finishing >= s.aimZFinishingMin ? s.aimZFinishing : s.aimZ;
+  }
   const vAim = header ? s.headS0 + s.headS1 * nSkill : s.s0 + s.s1 * nSkill;
   const pressure = penalty ? 0 : pressureAt(state, team, p.x, p.y, k.decision.features.pressureDist);
-  shotPlacement(skill, getEffectiveAttribute(p, 'composure', state.k), pressure, aimY, aimZ, vAim, k, nextFloat(state.rng), nextFloat(state.rng), placeOut, k.morale.shotRadius * p.moraleLevel * (penalty ? 1 : 0.5 + pressure), distance);
+  shotPlacement(skill, getEffectiveAttribute(p, 'composure', state.k), pressure, aimY, aimZ, vAim, k, nextFloat(state.rng), nextFloat(state.rng), placeOut, k.morale.shotRadius * p.moraleLevel * (penalty ? 1 : 0.5 + pressure), distance, penalty ? k.penalty.r0 : s.r0);
   const goalY = placeOut.goalY;
   const goalZ = placeOut.goalZ;
   const vShot = placeOut.vShot;
@@ -481,10 +489,17 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
   const edge = Math.min(HALF_GOAL - Math.abs(goalY), 2.44 - goalZ);
   if (keeper !== null) {
     const kp = keeper;
-    saveOutcome(
-      getEffectiveAttribute(kp, 'reflexes', state.k), getEffectiveAttribute(kp, 'positioning', state.k), getEffectiveAttribute(kp, 'oneOnOnes', state.k),
-      isOneOnOne, placement > 1 ? 1 : placement, vShot, edge, k, nextFloat(state.rng), saveOut, distance,
-    );
+    if (penalty) {
+      penaltySaveOutcome(
+        getEffectiveAttribute(kp, 'reflexes', state.k), getEffectiveAttribute(kp, 'oneOnOnes', state.k),
+        placement > 1 ? 1 : placement, vShot, edge, k, nextFloat(state.rng), saveOut,
+      );
+    } else {
+      saveOutcome(
+        getEffectiveAttribute(kp, 'reflexes', state.k), getEffectiveAttribute(kp, 'positioning', state.k), getEffectiveAttribute(kp, 'oneOnOnes', state.k),
+        isOneOnOne, placement > 1 ? 1 : placement, vShot, edge, k, nextFloat(state.rng), saveOut, distance,
+      );
+    }
     if (saveOut.saved) {
       b.x = b.prevX = kp.x;
       b.y = b.prevY = kp.y;

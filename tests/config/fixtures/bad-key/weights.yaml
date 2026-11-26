@@ -150,6 +150,15 @@ save:
   h1: {value: 18, initial: true}
   tippedDist: {value: 0.3, initial: true}
 
+penalty:
+  aimInset: {value: 0.95, initial: false}
+  aimZ: {value: 0.6, initial: false}
+  r0: {value: 1.75, initial: false}
+  p0: {value: -1.3, initial: false}
+  p1: {value: 0.8, initial: false}
+  p2: {value: 0.8, initial: false}
+  p3: {value: 1.5, initial: false}
+
 keeper:
   looseGoalSpeed: {value: 14, initial: false}  # m/s, a non-shot ball slower than this is gathered by the keeper
   q0: {value: 0, initial: true}

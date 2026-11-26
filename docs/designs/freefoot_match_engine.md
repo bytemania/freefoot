@@ -609,6 +609,13 @@ to about [−0.9, 1]. `σ(z) = 1 / (1 + fastExp(−z))`.
     `placement` runs from 0 (central) to 1 (corner). A save is `HELD` when
     `vShot < h1` m/s, `TIPPED` when the save point is within 0.3 m of the
     frame, otherwise `PARRIED`.
+*   **Penalty** (`weights.yaml` `penalty`): the taker picks a side at random
+    and aims `aimInset` (0.95 m) inside the post at `aimZ` (0.6 m); the error
+    radius is `penalty.r0 · (1 − 0.5·n(finishing)) · (1 − 0.3·n(composure))`
+    with no pressure or distance term. `pSave = σ(p0 + p1·n(reflexes) +
+    p2·n(oneOnOnes) − p3·placement)`; the kind of save follows the open-play
+    rule. Tuned to about 76% scored, 18% saved and 6% missed (the open-play
+    model scored about 8% from the spot).
 *   **Decision score:** `Σ w_k·f_k + noise`. Each feature `f_k` is
     normalised to [0, 1] (`laneSafety = min(1, nearestOpponentDist / 8)`,
     `progress = Δ(distance to goal) / 30`, pressures = `1 − min(1,
@@ -704,9 +711,9 @@ the value shown, is marked `initial: true`, and is tuned in build steps
         (5 m). Otherwise play is called back for the free kick.
     *   Every foul gives a direct free kick. Offside and a keeper handling a
         deliberate back-pass give an indirect one.
-    *   Penalty: resolved with `shotPlacement` and `saveOutcome`, using the
-        taker's finishing and composure, from 11 m, with
-        `isOneOnOne = true`. The `SHOT` event carries `xg = penaltyXg`.
+    *   Penalty: resolved with `shotPlacement` (with `penalty.r0`) and
+        `penaltySaveOutcome`, using the taker's finishing and composure, from
+        11 m (§9a **Penalty**). The `SHOT` event carries `xg = penaltyXg`.
 *   **Restarts** (`tactics.yaml`):
     *   Takers:
         *   throw-in: the nearest FB or W
@@ -2357,7 +2364,7 @@ lock (item 87).
 *   **Proposed Changes**:
     *   `passing.js`: `passOutcome` and `firstTouch`.
     *   `duels.js`: `dribbleOutcome`, `tackleOutcome` and `aerialDuel`.
-    *   `shooting.js`: `shotPlacement` and `saveOutcome`.
+    *   `shooting.js`: `shotPlacement`, `saveOutcome` and `penaltySaveOutcome`.
 
     Each implements the formula in §9a with the signature and output
     fields listed in §9 (for example `passOutcome(dist, laneThreat,

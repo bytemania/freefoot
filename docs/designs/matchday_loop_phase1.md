@@ -97,13 +97,13 @@ flowchart TD
 
 | Formation | 11 Slots — `role (defend x, y) -> positionCode()` |
 | :--- | :--- |
-| `4-2-3-1` | GK (.04,.50) GK · FB (.24,.14) LB · CB (.20,.38) CB · CB (.20,.62) CB · FB (.24,.86) RB · MF (.31,.38) DM · MF (.31,.62) DM · W (.48,.16) LW · MF (.48,.50) AM · W (.48,.84) RW · ST (.55,.50) ST |
-| `4-1-2-1-2` | GK (.04,.50) GK · FB (.24,.14) LB · CB (.20,.38) CB · CB (.20,.62) CB · FB (.24,.86) RB · MF (.30,.50) DM · MF (.40,.32) LCM · MF (.40,.68) RCM · MF (.49,.50) AM · ST (.55,.38) ST · ST (.55,.62) ST |
-| `4-1-4-1` | GK (.04,.50) GK · FB (.24,.14) LB · CB (.20,.38) CB · CB (.20,.62) CB · FB (.24,.86) RB · MF (.30,.50) DM · W (.44,.14) LM · MF (.41,.36) CM · MF (.41,.64) CM · W (.44,.86) RM · ST (.55,.50) ST |
-| `3-5-2` | GK (.04,.50) GK · CB (.20,.28) CB · CB (.19,.50) CB · CB (.20,.72) CB · FB (.34,.12) LWB · MF (.31,.50) DM · MF (.42,.34) LCM · MF (.42,.66) RCM · FB (.34,.88) RWB · ST (.55,.38) ST · ST (.55,.62) ST |
-| `3-4-3` | GK (.04,.50) GK · CB (.20,.28) CB · CB (.19,.50) CB · CB (.20,.72) CB · FB (.35,.12) LWB · MF (.38,.38) CM · MF (.38,.62) CM · FB (.35,.88) RWB · W (.50,.18) LW · ST (.55,.50) ST · W (.50,.82) RW |
-| `4-2-4` | GK (.04,.50) GK · FB (.24,.14) LB · CB (.20,.38) CB · CB (.20,.62) CB · FB (.24,.86) RB · MF (.38,.38) CM · MF (.38,.62) CM · W (.50,.16) LW · ST (.55,.38) ST · ST (.55,.62) ST · W (.50,.84) RW |
-| `5-4-1` | GK (.04,.50) GK · FB (.24,.12) LB · CB (.19,.30) CB · CB (.18,.50) CB · CB (.19,.70) CB · FB (.24,.88) RB · W (.38,.16) LM · MF (.34,.38) CM · MF (.34,.62) CM · W (.38,.84) RM · ST (.52,.50) ST |
+| `4-2-3-1` | GK (.04,.50) GK · FB (.245,.13) LB · CB (.205,.38) CB · CB (.205,.62) CB · FB (.245,.87) RB · MF (.315,.38) DM · MF (.315,.62) DM · W (.485,.15) LW · MF (.49,.50) AM · W (.485,.85) RW · ST (.555,.50) ST |
+| `4-1-2-1-2` | GK (.04,.50) GK · FB (.24,.12) LB · CB (.20,.38) CB · CB (.20,.62) CB · FB (.24,.88) RB · MF (.305,.50) DM · MF (.40,.30) LCM · MF (.40,.70) RCM · MF (.49,.50) AM · ST (.55,.38) ST · ST (.55,.62) ST |
+| `4-1-4-1` | GK (.04,.50) GK · FB (.24,.10) LB · CB (.20,.36) CB · CB (.20,.64) CB · FB (.24,.90) RB · MF (.32,.50) DM · W (.44,.14) LM · MF (.38,.36) CM · MF (.38,.64) CM · W (.44,.86) RM · ST (.55,.50) ST |
+| `3-5-2` | GK (.04,.50) GK · CB (.195,.29) CB · CB (.185,.50) CB · CB (.195,.71) CB · FB (.345,.11) LWB · MF (.305,.50) DM · MF (.41,.335) LCM · MF (.41,.665) RCM · FB (.345,.89) RWB · ST (.545,.37) ST · ST (.545,.63) ST |
+| `3-4-3` | GK (.04,.50) GK · CB (.24,.28) CB · CB (.23,.50) CB · CB (.24,.72) CB · FB (.37,.10) LWB · MF (.44,.38) CM · MF (.44,.62) CM · FB (.37,.90) RWB · W (.55,.24) LW · ST (.58,.50) ST · W (.55,.76) RW |
+| `4-2-4` | GK (.04,.50) GK · FB (.25,.14) LB · CB (.21,.38) CB · CB (.21,.62) CB · FB (.25,.86) RB · MF (.40,.38) CM · MF (.40,.62) CM · W (.48,.16) LW · ST (.54,.38) ST · ST (.54,.62) ST · W (.48,.84) RW |
+| `5-4-1` | GK (.04,.50) GK · FB (.31,.10) LB · CB (.28,.28) CB · CB (.27,.50) CB · CB (.28,.72) CB · FB (.31,.90) RB · W (.44,.22) LM · MF (.44,.38) CM · MF (.44,.62) CM · W (.44,.78) RM · ST (.60,.50) ST |
 
 * Derived `attack`, `follow`, `pressZone`, and `markZone` fields match existing `4-3-3`/`4-4-2` role defaults (`attack.y = defend.y`, except `FB`, wing-back, and `W` move `0.02` closer to the nearest touchline):
 
@@ -134,7 +134,7 @@ flowchart TD
 | 3 | `tiki-taka` | `4-3-3` | `{ tempo: slow, directness: short, defensiveLine: high, defensiveTransition: counterPress }` | `50` | `74` (Competent) |
 | 4 | `vertical-tiki-taka` | `4-1-2-1-2` | `{ tempo: fast, directness: short, attackFocus: center, defensiveLine: high }` | `45` | `48` (Unfamiliar) |
 | 5 | `control-possession` | `4-1-4-1` | `{ tempo: slow, directness: short }` | `55` | `55` (Competent) |
-| 6 | `wing-play` | `4-4-2` | `{ attackFocus: wings }` | `60` | `75` (Competent) |
+| 6 | `wing-play` | `4-4-2` | `{ attackFocus: wings, attackTransition: counter }` | `60` | `75` (Competent) |
 | 7 | `fluid-counter` | `3-5-2` | `{ tempo: fast, attackTransition: counter }` | `50` | `47` (Unfamiliar) |
 | 8 | `direct-counter` | `3-4-3` | `{ tempo: fast, directness: direct, attackTransition: counter, defensiveLine: low, defensiveTransition: regroup }` | `45` | `45` (Unfamiliar) |
 | 9 | `route-one` | `4-2-4` | `{ tempo: fast, directness: direct, attackFocus: center }` | `40` | `43` (Unfamiliar) |
@@ -142,7 +142,7 @@ flowchart TD
 
 * **Build pipeline registration (`scripts/build-config.mjs`):**
   * Load `config/tactical-presets.yaml` conditionally via `existsSync()` (matching `shouts.yaml` and `var.yaml`) so minimal test fixtures in `tests/config/fixtures/` without presets keep passing.
-  * When present: Ajv-validate against `tactical-presets.schema.json`; verify every preset's `formationId` and every `defaultFormations` key exists in `tactics.formations` with `slots.length === 11`; validate every preset's `instructions` against `tactics.instructions`; reject duplicate `(formationId, normalizedInstructions)` pairs; verify `defaultSlots.planA !== defaultSlots.planB` and both exist in `presets`; verify all required strings in `formations`, `tacticPresets`, `tacticPlan`, `preMatch`, `matchReport`, and the 5 new `errors` codes exist in every locale; and emit `tacticalPresets` on `config` in `generated/config.js`.
+  * When present: Ajv-validate against `tactical-presets.schema.json`; verify every preset's `formationId` and every `defaultFormations` key exists in `tactics.formations` with `slots.length === 11`; validate every preset's `instructions` against `tactics.instructions`; reject duplicate `(formationId, normalizedInstructions)` pairs; verify both `defaultSlots` exist in `presets` (Plan A and Plan B may share one); verify all required strings in `formations`, `tacticPresets`, `tacticPlan`, `preMatch`, `matchReport`, and the 5 new `errors` codes exist in every locale; and emit `tacticalPresets` on `config` in `generated/config.js`.
   * Guard the locale parity loop (`build-config.mjs:508-519`) symmetrically for missing optional groups (checking both `group in other` and extra groups in `other`) so an omitted optional group reports a clean config error instead of throwing `TypeError`.
 
 #### 1.3 Event Metadata (`config/events.yaml`)
@@ -157,10 +157,10 @@ flowchart TD
   * `formations`: `^[0-9](-[0-9]){2,4}$` — all 9 11-player formation display labels (`4-1-2-1-2` -> `"4-4-2 Diamond"` / `"4-4-2 Losango"`, others match their numeric ID).
   * `tacticPresets`: `^[a-z][a-z0-9-]*(Hint)?$` — `<id>` and `<id>Hint` (concise trade-off summary joined by `" · "`, e.g., `"Patient short passing · fewer shots"`) for all 10 presets.
   * `tacticPlan`: `^[A-Za-z][A-Za-z0-9]*$` — `planA`, `planB`, `fluid`, `competent`, `unfamiliar`, `modified`, `resetToPlan`, `switchQueued` (`{plan}`), `cancelSwitch`, `familiarityPreview` (`{from}`, `{to}`), `formation`, `instructions`, `dropsTo` (`{tier}`), `partBelowMin` (`{part}`, `{min}`), `outOfPositionCount` (`{count}`).
-  * `preMatch`: `^[A-Za-z][A-Za-z0-9]*$` — `title`, `tabTactics`, `tabSquad`, `assignPlanA`, `assignPlanB`, `previewPlanA`, `previewPlanB`, `startingXI`, `bench`, `autoPick`, `kickOff`, `planMustDiffer`, `inMatchNote`.
+  * `preMatch`: `^[A-Za-z][A-Za-z0-9]*$` — `title`, `tabTactics`, `tabSquad`, `formationPhilosophy`, `philosophyFamNote`, `formationFamNote`, `previewPlanA`, `previewPlanB`, `startingXI`, `bench`, `autoPick`, `kickOff`, `inMatchNote`.
   * `matchReport`: `^[A-Za-z][A-Za-z0-9]*$` — `title`, `tabSummary`, `tabEventsStats`, `tabRatings`, `motm`, `keyEvents`, `noKeyEvents`, `familiarityGain`, `fluidUnlocked`, `gainMinutes` (`{n}`, `{minutes}`), `notUsed`, `colRating`, `colMinutes`, `colFitness`, `colCards`, `colInjury`, `nextMatchNote`, `nextMatch`.
   * `errors` (added to `errors.properties`): `NO_TACTIC_PLANS`, `UNKNOWN_PLAN`, `ALREADY_ACTIVE_PLAN`, `NO_PENDING_PLAN_SWITCH`, `USE_TACTIC_PLAN`.
-* Use sentence case in `en-GB` (proper terms like `Plan A`, `Starting XI`, `Man of the Match` keep capitals) with exact `pt-PT` parity. Leave `stats.header` (`{minute} · H{half}`) and `ScoreboardView.js` untouched.
+* Use sentence case in `en-GB` (proper terms like `Plan A`, `Starting XI`, `Man of the Match` keep capitals) with exact `pt-PT` parity. `stats.header` is `{minute} · {period}`, where `{period}` is the locale's `stats.periodH1`…`periodPEN` label (en-GB `H1 H2 ET1 ET2 PEN`, pt-PT `PT1 PT2 EX1 EX2 PEN`, chosen by `periodKey()` in `src/shared/matchMinute.js`); `ScoreboardView.js` uses the same label, and the report shows `stats.halfTime` (`HT` / `INT`) for half-time events.
 
 ---
 
@@ -173,7 +173,8 @@ flowchart TD
   interface TacticalPlanSlot {
     tacticId: string;                     // non-empty string
     formationId: string;                  // must exist in formations with slots.length === 11
-    instructions: Record<string, string>; // validated against config.tactics.instructions
+    instructions: Record<string, string>; // trained profile, validated against config.tactics.instructions
+    customInstructions?: Record<string, string>; // pre-match tweaks the plan is played with (kick-off for A, every switch to it)
     formFam: number;                      // finite 0..100
     instrFam: number;                     // finite 0..100
   }
@@ -183,8 +184,8 @@ flowchart TD
   }
   ```
 * `validateMatchInput()` enforces consistency invariants when `tacticalPlans` is present:
-  * `planA.formationId === team.formationId`, and normalized `planA.instructions` equals normalized `team.instructions`.
-  * `planA.tacticId !== planB.tacticId`, both `tacticId`s are non-empty strings.
+  * `planA.formationId === team.formationId`, and normalized `team.instructions` equals normalized `planA.customInstructions ?? planA.instructions`.
+  * Both `tacticId`s are non-empty strings (Plan A and Plan B may share a `tacticId`).
   * Both `formationId`s exist in `config.tactics.formations` with `slots.length === STARTERS` (11).
   * Both `instructions` maps pass `validateInstructions()`, and all four familiarity values are finite numbers in `0..100`.
 * `MatchState` deep-clones and freezes `tacticalPlans` onto static team data (`team.tacticalPlans`, `null` when omitted) so external mutation after `MatchEngine.create()` cannot affect replays.
@@ -204,7 +205,7 @@ flowchart TD
   * `familiarityKnobsFor(effective)` (with `eff = clamp(0, 100, effective)`):
     * `eff >= 80`: returns `null` (exact no-op).
     * `50 <= eff <= 79`: returns `{ noiseMul: 1 + 0.06 * ((80 - eff) / 30) }` (`noiseMul` scales decision-making noise from `1.00` at 80 to `1.06` at 50; `drainMul` untouched).
-    * `0 <= eff <= 49`: returns `{ noiseMul: 1.06 + 0.06 * ((50 - eff) / 50), drainMul: 1 + 0.05 * ((50 - eff) / 50) }` (`drainMul` scales player fitness drain from `1.00` at 50 to `1.05` at 0).
+    * `0 <= eff <= 49`: returns `{ noiseMul: 1.06 + 0.44 * ((50 - eff) / 50), drainMul: 1 + 0.2 * ((50 - eff) / 50) }` (`noiseMul` scales from `1.06` at 50 to `1.50` at 0; `drainMul` scales player fitness drain from `1.00` at 50 to `1.20` at 0).
 
 #### 2.3 Decoupled Knob Pipeline (`Instructions.js`, `Shouts.js`, `TeamState.js`)
 
@@ -253,7 +254,7 @@ flowchart TD
 * Add `SWITCH_TACTIC_PLAN` and `CANCEL_TACTIC_PLAN` to `COMMAND_TYPES`. Both route through `accept()`, stamping `seq` and `tick` into `commandLog` so `MatchEngine.replay()` reproduces them deterministically.
 * **`SWITCH_TACTIC_PLAN` (`payload: { plan: 'A' | 'B' }`):**
   * Validation: `team.tacticalPlans === null` -> `NO_TACTIC_PLANS`; `plan !== 'A' && plan !== 'B'` -> `UNKNOWN_PLAN`; `plan === team.activePlan` -> `ALREADY_ACTIVE_PLAN` (rejected unconditionally; tapping the active plan pill while a switch is pending dispatches `CANCEL_TACTIC_PLAN`).
-  * Deduplication: removes any prior pending `SWITCH_TACTIC_PLAN` and any prior pending `SET_INSTRUCTIONS` for `cmd.teamIndex` (switching plans resets instructions to the target plan's trained profile). Any subsequent `SET_INSTRUCTIONS` issued before the stoppage stays queued after `SWITCH_TACTIC_PLAN` and applies on top of the new plan.
+  * Deduplication: removes any prior pending `SWITCH_TACTIC_PLAN` and any prior pending `SET_INSTRUCTIONS` for `cmd.teamIndex` (switching plans loads the target plan's `customInstructions ?? instructions`; deviations from its trained `instructions` still cost `-12` each). Any subsequent `SET_INSTRUCTIONS` issued before the stoppage stays queued after `SWITCH_TACTIC_PLAN` and applies on top of the new plan.
 * **`CANCEL_TACTIC_PLAN` (`payload: {}`):**
   * Finds the pending `SWITCH_TACTIC_PLAN` for `cmd.teamIndex`; if absent, returns `NO_PENDING_PLAN_SWITCH`.
   * Splices out both the pending `SWITCH_TACTIC_PLAN` and any pending `SET_INSTRUCTIONS` for `cmd.teamIndex` with `seq > switchCmd.seq` (preventing Plan-B-derived edits from overwriting Plan A after cancellation), then records the command via `accept()`.
@@ -316,7 +317,7 @@ All persistence, match assembly, and post-match projection live in DOM-free modu
     tactics: Record<string, number>;    // tacticId -> non-negative integer delta
   }
   ```
-* `async load()`: parses JSON inside `try/catch`, checks `schemaVersion === 1`, backfills missing formation/tactic IDs from `config.tacticalPresets`, clamps all values to finite integers `0..100`, enforces `planA !== planB` with valid preset IDs, and falls back to first-launch defaults on corrupt or unknown-version payloads.
+* `async load()`: parses JSON inside `try/catch`, checks `schemaVersion === 1`, backfills missing formation/tactic IDs from `config.tacticalPresets`, clamps all values to finite integers `0..100`, resets unknown `planA`/`planB` preset IDs to their defaults (the two may be equal), and falls back to first-launch defaults on corrupt or unknown-version payloads.
 * Pure `applyFamiliarityProgression(record, deltas)` returns a new clamped `FamiliarityRecordV1`; `async save(record)` writes JSON to storage.
 
 #### 4.3 Unified `MatchInput` Assembly & Squad Alignment (`src/runtime/matchday/MatchdayBuilder.js`)
@@ -345,7 +346,7 @@ All persistence, match assembly, and post-match projection live in DOM-free modu
       * `instrGain = Math.max(1, Math.round(4 * Math.min(1, effectiveInstrMinutes / 90)))`
       * `formGain = Math.max(1, Math.round(4 * Math.min(1, minutes / 90)))` (full formation gain regardless of instruction overrides; capped at `+4` even with heavy added time).
     * **Short cameo (`0 < minutes < 10`) or unused (`minutes === 0`):** receives `+1` to `instrFam` if `< 80`, and `+1` to `formFam` if `< 80` and not shared with a played plan (preventing 1-minute `89'` cameo exploits).
-  * **Shared-formation de-duplication:** if `planA.formationId === planB.formationId`, compute `formGain` once from combined minutes (`planA.minutes + planB.minutes`, applying the `>= 10` threshold and `Math.min(1, combined / 90)` cap); compute `instrGain` independently per tactic.
+  * **Shared-formation de-duplication:** if `planA.formationId === planB.formationId`, compute `formGain` once from combined minutes (`planA.minutes + planB.minutes`, applying the `>= 10` threshold and `Math.min(1, combined / 90)` cap); compute `instrGain` independently per tactic, except that when `planA.tacticId === planB.tacticId` it is computed once from combined minutes and combined modified minutes in the same way.
   * Clamp updated values to `0..100`, compute `before` and `after` effective familiarity against each plan's unmodified `plan.instructions` (`changed = 0`) via `deriveEffectiveFamiliarity()`, and set `fluidUnlocked = before.effective < 80 && after.effective >= 80`.
 * **Output contract:**
   ```ts
@@ -367,7 +368,8 @@ All persistence, match assembly, and post-match projection live in DOM-free modu
     motm: ReportPlayerEntry | null;
     keyEvents: KeyEventEntry[];
     stats: MatchResult['stats'];
-    players: ReportPlayerEntry[];
+    players: ReportPlayerEntry[]; // each with `slot`: the kick-off formation slot played (a substitute takes the replaced player's; -1 unused)
+    formationIds: { home: string; away: string }; // kick-off formations, for `slot`
     familiarity: { plans: PlanProgressionEntry[]; deltas: FamiliarityDeltas } | null;
   }
   ```
@@ -401,7 +403,7 @@ All persistence, match assembly, and post-match projection live in DOM-free modu
   * Extracts only pitch-line markup and `(xFrac, yFrac) -> (leftPct, topPct)` coordinate projection from `ManagerView.js`, avoiding coupling `PreMatchView` to live match telemetry.
 * **`PreMatchView.js` (Mobile-First 2-Tab Layout):**
   * Header includes a compact `PT`/`EN` language toggle synced to `LocaleManager`.
-  * **Tab 1 — `Tactics`:** Scrollable cards for all 10 presets showing localized formation label (`formations.<id>`), preset name and hint (`tacticPresets.<id>`, `tacticPresets.<id>Hint`), familiarity bar with 50% and 80% threshold ticks, expandable 60% Formation / 40% Instructions breakdown (noting `tacticPlan.partBelowMin` when capped at `79%`), and `Set as Plan A` / `Set as Plan B` buttons (enforcing `Plan A !== Plan B` with inline notes `preMatch.planMustDiffer` and `preMatch.inMatchNote`). Changing Plan A's formation reorders starters via `orderStartersForFormation()`.
+  * **Tab 1 — `Tactics`:** `Plan A · <formation>` / `Plan B · <formation>` tabs (a dot marks a plan edited off its style). For the selected plan: a live familiarity summary (effective % and tier, `Modified` badge, `Formation x% · Instructions y%`, 50%/80% bar ticks, `tacticPlan.familiarityPreview` / `dropsTo` / `partBelowMin` notes); a single **Formation/Philosophy** card (`preMatch.formationPhilosophy`) holding a grid of the engine's 11-player formations (dot diagram from each slot's `defend` anchor and the formation's familiarity) above a **Philosophy** row of the 10 presets (`tacticPresets.<id>` with its instruction familiarity; Plan A and Plan B may share a philosophy, and the other plan's one carries a `Plan A`/`Plan B` tag), with `preMatch.formationFamNote` / `preMatch.philosophyFamNote` explaining what each percentage measures; and `Reset` back to the philosophy's own formation. Team instructions are not edited pre-match: each plan kicks off with its philosophy's trained instructions and is changed in-match from the Tactics drawer. Picking a philosophy loads its formation and trained instructions; any change to Plan A's formation reorders starters via `orderStartersForFormation()`. Edits live on `MatchdaySession.planEdits` (kept across Next Match, not persisted).
   * **Tab 2 — `Squad`:** Renders Starting XI in Plan A's formation using `pitchMini.js`, position badges (`positions.js`), and binary role-fit indicators (`player.role === slot.role`). Includes `Preview Plan A` / `Preview Plan B` toggle (running `computeOptimalSlotAssignments` without mutating `homePlayers`), tap-to-swap between Starting XI and 7-man bench as direct index swaps (swaps involving a `GK` are restricted to `slot 0 <-> bench GK` so the XI always has exactly one goalkeeper), and `Auto-Pick Best XI` (running `autoPickBestXI()` for Plan A).
   * **Sticky Footer:** Compact Plan A + Plan B summary and primary `Kick Off` button.
 * **Live Match Updates (`TacticsView.js`, `ManagerView.js`, Match HUD):**
@@ -483,7 +485,7 @@ All implementation file changes are listed below in execution order, followed by
 4. **[`config/tactical-presets.yaml`](../../config/tactical-presets.yaml)** *(create)* — Author the 10 presets, 9 `defaultFormations` values, and `defaultSlots` (`planA: balanced`, `planB: wing-play`) specified in Section 1.2.
 5. **[`config/events.yaml`](../../config/events.yaml)** *(modify)* — Declare optional `baseFormationId: string`, `plan: { type: string, values: [A, B] }`, and `tacticId: string` under `FORMATION_CHANGE.meta` so debug-mode `validateEvent()` passes for `SWITCH_TACTIC_PLAN` without changing commentary pools.
 6. **[`config/schema/ui-strings.schema.json`](../../config/schema/ui-strings.schema.json)** *(modify)* — Add 5 optional error codes under `errors.properties` (`NO_TACTIC_PLANS`, `UNKNOWN_PLAN`, `ALREADY_ACTIVE_PLAN`, `NO_PENDING_PLAN_SWITCH`, `USE_TACTIC_PLAN`) and 5 optional flat 2-level groups (`formations` with pattern `^[0-9](-[0-9]){2,4}$`, `tacticPresets` with pattern `^[a-z][a-z0-9-]*(Hint)?$`, plus `tacticPlan`, `preMatch`, and `matchReport` with pattern `^[A-Za-z][A-Za-z0-9]*$`).
-7. **[`config/ui-strings/en-GB.yaml`](../../config/ui-strings/en-GB.yaml)** *(modify)* — Add sentence-case `en-GB` strings for all 5 new groups (including `tacticPlan.outOfPositionCount` and exact `{placeholder}` tokens) and 5 new `errors.*` keys; leave `stats.header` (`H{half}`) untouched.
+7. **[`config/ui-strings/en-GB.yaml`](../../config/ui-strings/en-GB.yaml)** *(modify)* — Add sentence-case `en-GB` strings for all 5 new groups (including `tacticPlan.outOfPositionCount` and exact `{placeholder}` tokens) and 5 new `errors.*` keys; `stats.header` takes a localized `{period}` (see the en-GB / pt-PT parity rule).
 8. **[`config/ui-strings/pt-PT.yaml`](../../config/ui-strings/pt-PT.yaml)** *(modify)* — Add Portuguese (`pt-PT`) translations with 1:1 key parity against `en-GB.yaml`.
 9. **[`scripts/build-config.mjs`](../../scripts/build-config.mjs)** *(modify)* — Load `tactical-presets.yaml` conditionally via `existsSync()` (preserving minimal test fixtures); validate with Ajv; verify every preset `formationId` and `defaultFormations` key has `slots.length === 11`; validate preset `instructions`; reject duplicate `(formationId, normalizedInstructions)` pairs; check `formations.<id>`, `tacticPresets.<id>`, `tacticPresets.<id>Hint`, `tacticPlan.*`, `preMatch.*`, `matchReport.*`, and the 5 `errors.*` keys when presets exist; guard missing optional groups symmetrically in the locale parity loop (`lines 508–519`); emit `tacticalPresets` on `config` in `generated/config.js`.
 
@@ -516,8 +518,8 @@ All implementation file changes are listed below in execution order, followed by
 28. **[`src/ui/views/BenchView.js`](../../src/ui/views/BenchView.js)** *(modify)* — Update `<a class="btn" href="#">Back to Match</a>` (line 24) to `href="#match"`.
 29. **[`src/ui/views/pitchMini.js`](../../src/ui/views/pitchMini.js)** *(create)* — Shared pitch-line markup and `(xFrac, yFrac) -> (leftPct, topPct)` coordinate projection helper extracted from `ManagerView.js`.
 30. **[`src/ui/views/ManagerView.js`](../../src/ui/views/ManagerView.js)** *(modify)* — Use `pitchMini.js`; add `'PLAN_SWITCH'` branch to `labelOf(it)` (rendering `tacticPlan.switchQueued` + cancel button); run `computeOptimalSlotAssignments()` whenever `activeFormation !== team.formationId` using `pendingTargetFormation()`; when `tacticalPlans !== null`, display a read-only active plan/formation badge and guard `[data-formation]` clicks; when `tacticalPlans === null`, keep `[data-formation="4-3-3"]` / `[data-formation="4-4-2"]` buttons intact.
-31. **[`src/ui/views/PreMatchView.js`](../../src/ui/views/PreMatchView.js)** *(create)* — Mobile-first 2-tab layout (`Tactics` | `Squad`) with compact `PT`/`EN` toggle and sticky `Kick Off` footer: 10-tactic browser with 50%/80% familiarity bar ticks and expandable 60/40 breakdown, Plan A/B assignment (`Plan A !== Plan B`, calling `orderStartersForFormation()` on Plan A formation change), mini-pitch (`pitchMini.js`) with `Preview Plan B` role-fit overlay (`player.role === slot.role`), direct-swap XI/bench editing (GK swaps restricted to `slot 0 <-> bench GK`), and `Auto-Pick Best XI`.
-32. **[`src/ui/views/PostMatchReportView.js`](../../src/ui/views/PostMatchReportView.js)** *(create)* — Mobile-first 3-tab layout (`Summary` | `Events & Stats` | `Ratings`) with compact `PT`/`EN` toggle and sticky `Next Match` footer carrying a note that squads reset while tactics and familiarity carry over: score and confirmed scorers (with `(OG)`), MOTM card, Plan A/B familiarity progression bars (`Fluid unlocked` badge), Key Events timeline, embedded `StatsView` instance (cleaned up in `destroy()`), and player ratings table.
+31. **[`src/ui/views/PreMatchView.js`](../../src/ui/views/PreMatchView.js)** *(create)* — Mobile-first 2-tab layout (`Tactics` | `Squad`) with compact `PT`/`EN` toggle and sticky `Kick Off` footer: 10-tactic browser with 50%/80% familiarity bar ticks and expandable 60/40 breakdown, Plan A/B assignment (both plans may share a philosophy; calling `orderStartersForFormation()` on Plan A formation change), mini-pitch (`pitchMini.js`) with `Preview Plan B` role-fit overlay (`player.role === slot.role`), direct-swap XI/bench editing (GK swaps restricted to `slot 0 <-> bench GK`), and `Auto-Pick Best XI`.
+32. **[`src/ui/views/PostMatchReportView.js`](../../src/ui/views/PostMatchReportView.js)** *(create)* — Mobile-first 3-tab layout (`Summary` | `Events & Stats` | `Ratings`) with compact `PT`/`EN` toggle and sticky `Next Match` footer carrying a note that squads reset while tactics and familiarity carry over: score and confirmed scorers (with `(OG)`), MOTM card, Plan A/B familiarity progression bars (`Fluid unlocked` badge), Key Events timeline, embedded `StatsView` instance (cleaned up in `destroy()`), and player ratings table (each player's badge is the position of the kick-off slot they played, e.g. pt-PT `DE`/`DD`; an unused substitute shows their squad role).
 33. **[`src/ui/views/TacticsView.js`](../../src/ui/views/TacticsView.js)** *(modify)* — Extend `_lastRenderKey` with plan and pending-switch state; when `tacticalPlans !== null`, render Plan A/B pills, `Modified` badge, staged Plan B out-of-position count preview (`(p.cold?.role ?? p.role) !== slot.role`), live familiarity delta preview (`Familiarity: {from}% → {to}%`, tier-drop and component-below-65 `partBelowMin` warnings), and `Reset to plan` staging the target plan's trained profile; keep existing UI when `tacticalPlans === null`.
 34. **[`src/ui/main.js`](../../src/ui/main.js)** *(modify)* — Await `Promise.all([locale.init(), session.init()])` at bootstrap; wire route table (`""`/`#prematch` -> `PreMatchView`, `#match` -> `consumeMatchInput()` / Back redirect when `latestReport !== null` / `createDefaultMatchInput()`, `#report` -> `PostMatchReportView` with `#prematch` fallback, `#seed=...` -> Debug Viewer with return link `href="#match"`, `#bench` -> `BenchView`); call `dialogView.hide()` in `teardownRoute`; render cancelable HUD pill (`CANCEL_TACTIC_PLAN`) while `pendingPlanSwitch(state, 0)` is active; call `session.completeMatch(input, ctrl.engine.getResult())` and navigate to `#report` at `FULL_TIME` for Pre-Match-launched matches while keeping the existing `FULL_TIME` dialog on direct `#match`.
 35. **[`src/ui/devHooks.js`](../../src/ui/devHooks.js)** *(modify)* — Add read-only `tacticalState(teamIndex = 0)` hook and dev-only `finishMatch()` fast-advance helper (stepping through `HALF_TIME` to `FULL_TIME`) for debugging and E2E tests.

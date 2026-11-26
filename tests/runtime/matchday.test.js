@@ -10,6 +10,8 @@ import {
   TacticalFamiliarityStore,
   applyFamiliarityProgression,
   defaultFamiliarityRecord,
+  familiarityStorageKey,
+  normalizeScopeId,
   sanitizeFamiliarityRecord,
 } from '../../src/runtime/matchday/TacticalFamiliarityStore.js';
 import {
@@ -70,16 +72,51 @@ test('TacticalFamiliarityStore: defaults, round-trip, corrupt JSON, unknown vers
   await storage.set(FAMILIARITY_STORAGE_KEY, JSON.stringify({ schemaVersion: 99, planA: 'gegenpress' }));
   assert.deepEqual(await store.load(), defaultFamiliarityRecord(config.tacticalPresets));
 
-  // Clamping & duplicate planA === planB repair
+  // Clamping; Plan A and Plan B may share a philosophy
   const repaired = sanitizeFamiliarityRecord(
     { schemaVersion: 1, planA: 'gegenpress', planB: 'gegenpress', formations: { '4-3-3': 999, '4-4-2': -5 }, tactics: { balanced: Number.NaN } },
     config.tacticalPresets,
   );
   assert.equal(repaired.planA, 'gegenpress');
-  assert.notEqual(repaired.planB, 'gegenpress');
+  assert.equal(repaired.planB, 'gegenpress');
   assert.equal(repaired.formations['4-3-3'], 100);
   assert.equal(repaired.formations['4-4-2'], 0);
   assert.equal(repaired.tactics.balanced, 90);
+});
+
+test('TacticalFamiliarityStore: multi-save scopeId isolation, Phase 1 default key compatibility, and clear()', async () => {
+  assert.equal(normalizeScopeId(undefined), 'default');
+  assert.equal(normalizeScopeId('  '), 'default');
+  assert.equal(familiarityStorageKey('default'), FAMILIARITY_STORAGE_KEY);
+  assert.equal(familiarityStorageKey('career-1'), `${FAMILIARITY_STORAGE_KEY}.career-1`);
+
+  const storage = memoryStorage();
+  const quick = new TacticalFamiliarityStore({ storage, tacticalPresets: config.tacticalPresets });
+  const career1 = new TacticalFamiliarityStore({ storage, tacticalPresets: config.tacticalPresets, scopeId: 'career-1' });
+  const career2 = new TacticalFamiliarityStore({ storage, tacticalPresets: config.tacticalPresets, scopeId: 'career-2' });
+
+  const qInit = await quick.load();
+  await quick.save({ ...qInit, planA: 'tiki-taka' });
+
+  const c1Init = await career1.load();
+  assert.equal(c1Init.scopeId, 'career-1');
+  assert.equal(c1Init.planA, 'balanced', 'career-1 is isolated from Quick Match');
+  await career1.save(applyFamiliarityProgression({ ...c1Init, planA: 'gegenpress' }, { formations: { '4-2-3-1': 12 }, tactics: { gegenpress: 10 } }));
+
+  const c2Init = await career2.load();
+  assert.equal(c2Init.scopeId, 'career-2');
+  assert.equal(c2Init.planA, 'balanced', 'career-2 is isolated from career-1');
+
+  const c1Reload = await career1.load();
+  assert.equal(c1Reload.scopeId, 'career-1');
+  assert.equal(c1Reload.planA, 'gegenpress');
+  assert.equal(c1Reload.formations['4-2-3-1'], 72);
+  assert.equal(c1Reload.tactics['gegenpress'], 60);
+
+  // Clearing career-1 removes only career-1; Quick Match remains untouched
+  await career1.clear();
+  assert.equal((await career1.load()).planA, 'balanced');
+  assert.equal((await quick.load()).planA, 'tiki-taka');
 });
 
 test('MatchdayBuilder: createDefaultMatchInput, autoPickBestXI, orderStartersForFormation, pickAiPreset, buildMatchdayInput', () => {
@@ -128,6 +165,24 @@ test('MatchdayBuilder: createDefaultMatchInput, autoPickBestXI, orderStartersFor
   assert.ok(input.home.tacticalPlans);
   assert.equal(input.away.tacticalPlans, undefined);
   assert.equal(input.away.formationId, pickAiPreset(7, config.tacticalPresets.presets).formationId);
+
+  // Shared Plan A / Plan B philosophy works for any preset (not only presets[1])
+  const sharedInput = buildMatchdayInput({
+    seed: 7,
+    config,
+    configHash,
+    homeSquad,
+    awaySquad,
+    homePlayers: autoPickBestXI(homeSquad.players, config.tactics.formations['4-4-2'].slots, config.roles),
+    planAId: 'wing-play',
+    planBId: 'wing-play',
+    planBFormationId: '3-5-2',
+    familiarity: fam,
+  });
+  assert.deepEqual(validateMatchInput(sharedInput, config), []);
+  assert.equal(sharedInput.home.tacticalPlans?.planA.tacticId, 'wing-play');
+  assert.equal(sharedInput.home.tacticalPlans?.planB.tacticId, 'wing-play');
+  assert.equal(sharedInput.home.tacticalPlans?.planB.formationId, '3-5-2');
 });
 
 test('MatchReport: VAR-disallowed goals, OWN_GOAL flip, HT pause classification, MOTM tie-breaking, and continuous familiarity progression', () => {
@@ -256,6 +311,80 @@ test('MatchReport: continuous effectiveInstrMinutes smooths modified gain while 
   assert.equal(report.familiarity?.deltas.tactics['low-block'], 1);
 });
 
+test('MatchReport: plans sharing a philosophy train it once on their combined minutes', () => {
+  const fam = defaultFamiliarityRecord(config.tacticalPresets);
+  const input = buildMatchdayInput({
+    seed: 12,
+    config,
+    configHash,
+    homeSquad,
+    awaySquad,
+    homePlayers: autoPickBestXI(homeSquad.players, config.tactics.formations['4-2-3-1'].slots, config.roles),
+    planAId: 'gegenpress',
+    planBId: 'gegenpress',
+    planBFormationId: '4-3-3',
+    familiarity: fam,
+  });
+  assert.deepEqual(validateMatchInput(input, config), [], 'shared philosophy is a valid MatchInput');
+  const result = /** @type {any} */ ({
+    v: 1, engineVersion: '0.1.0', configHash, seed: 12,
+    score: { home: 0, away: 0 }, stats: { home: {}, away: {} },
+    players: [], suspensions: [], finalStateHash: 1, events: [],
+    planUsage: {
+      home: {
+        A: { minutes: 45, modifiedMinutes: 0 }, // alone: round(4 * 0.5) = 2
+        B: { minutes: 45, modifiedMinutes: 0 }, // combined 90 min -> 4, not B's 2 overwriting A's
+      },
+    },
+  });
+  const report = buildMatchReport({ input, result, config });
+  assert.equal(report.familiarity?.deltas.tactics['gegenpress'], 4);
+  assert.deepEqual(report.familiarity?.plans.map((p) => p.instrAfter - p.instrBefore), [4, 4]);
+  assert.equal(report.familiarity?.deltas.formations['4-2-3-1'], 2);
+  assert.equal(report.familiarity?.deltas.formations['4-3-3'], 2);
+});
+
+test('MatchReport: backup GK replacing a sacrificed outfielder after GK red card gets slot 0 (GK)', () => {
+  const fam = defaultFamiliarityRecord(config.tacticalPresets);
+  const homePlayers = autoPickBestXI(homeSquad.players, config.tactics.formations['4-3-3'].slots, config.roles);
+  const backupGkIdx = homePlayers.findIndex((p, idx) => idx >= 11 && p.role === 'GK');
+  assert.ok(backupGkIdx >= 11);
+  const input = buildMatchdayInput({
+    seed: 15,
+    config,
+    configHash,
+    homeSquad,
+    awaySquad,
+    homePlayers,
+    planAId: 'balanced',
+    planBId: 'wing-play',
+    familiarity: fam,
+  });
+  const basePlayers = [...input.home.players, ...input.away.players].map((p, index) => ({
+    index,
+    id: p.id,
+    minutes: index % 18 < 11 ? 90 : index === backupGkIdx ? 60 : 0,
+    distanceKm: 8,
+    fitness: 0.75,
+    card: index === 0 ? 2 : 0,
+    injury: 0,
+    goals: 0,
+    assists: 0,
+    rating: 6.5,
+  }));
+  const result = /** @type {any} */ ({
+    v: 1, engineVersion: '0.1.0', configHash, seed: 15,
+    score: { home: 0, away: 1 }, stats: { home: {}, away: {} },
+    players: basePlayers, suspensions: [], finalStateHash: 1,
+    events: [
+      { seq: 1, tick: 36000, type: 'RED_CARD', teamIndex: 0, actorIndex: 0, secondaryIndices: [], meta: { secondYellow: false } },
+      { seq: 2, tick: 36001, type: 'SUBSTITUTION', teamIndex: 0, actorIndex: 9, secondaryIndices: [backupGkIdx], meta: {} },
+    ],
+  });
+  const report = buildMatchReport({ input, result, config });
+  assert.equal(report.players[backupGkIdx].slot, 0, 'backup GK inherits GK slot 0 instead of sacrificed outfielder slot 9');
+});
+
 test('MatchdaySession: init, plan switching, GK-only swaps, single-use consumeMatchInput, idempotent completeMatch, resetForNextMatch', async () => {
   const storage = memoryStorage();
   let nextSeed = 100;
@@ -271,8 +400,11 @@ test('MatchdaySession: init, plan switching, GK-only swaps, single-use consumeMa
   assert.equal(session.seed, 22, 'Bootstrap reads ?seed=22 once');
   await session.init();
 
-  // Plan A / Plan B mutual exclusion
-  assert.equal(session.setPlan('A', 'wing-play'), false);
+  // Plan A may take Plan B's philosophy; unknown philosophies are rejected
+  assert.equal(session.setPlan('A', 'wing-play'), true);
+  assert.equal(session.familiarity.planA, 'wing-play');
+  assert.equal(session.familiarity.planB, 'wing-play');
+  assert.equal(session.setPlan('A', 'no-such-style'), false);
   assert.equal(session.setPlan('A', 'gegenpress'), true);
   assert.equal(session.familiarity.planA, 'gegenpress');
 
@@ -342,4 +474,65 @@ test('managerPending: pendingPlanSwitch, pendingTargetFormation (<11 reduced), a
   // With 10 players on pitch, pendingTargetFormation resolves through emergencyShape ('4-4-1')
   eng.state.players[10].onPitch = 0;
   assert.equal(pendingTargetFormation(eng.state, 0), '4-4-1');
+});
+
+test('MatchdaySession: per-plan style, formation and instruction edits, reset, and MatchInput assembly', async () => {
+  const session = new MatchdaySession({ config, configHash, homeSquad, awaySquad, storage: memoryStorage(), search: '?seed=22' });
+  await session.init();
+  session.setPlan('A', 'gegenpress');
+  assert.equal(session.planFormation('A'), '4-2-3-1');
+  assert.equal(session.formationIds.length, 9, 'only the 11-player formations are offered');
+
+  // Invalid plan / instruction / option / formation rejected
+  assert.equal(session.setPlanInstruction('A', 'unknown', 'fast'), false);
+  assert.equal(session.setPlanInstruction('A', 'tempo', 'turbo'), false);
+  assert.equal(session.setPlanInstruction(/** @type {any} */ ('C'), 'tempo', 'slow'), false);
+  assert.equal(session.setPlanFormation('A', '4-4-1'), false, '10-player emergency shape is not selectable');
+
+  // Tweaking tempo away from gegenpress's 'fast' creates an edit; reverting collapses back to null
+  assert.equal(session.setPlanInstruction('A', 'tempo', 'slow'), true);
+  assert.ok(session.planEdits.A.instructions !== null);
+  assert.equal(session.planInstructions('A').tempo, 'slow');
+  assert.equal(session.planFamiliarity('A').changed, 1);
+
+  // Plan A formation edit reorders starters for the new shape (GK stays in slot 0)
+  assert.equal(session.setPlanFormation('A', '4-3-3'), true);
+  assert.equal(session.planFormation('A'), '4-3-3');
+  assert.equal(session.homePlayers[0].role, 'GK');
+  assert.equal(session.planFamiliarity('A').formFam, session.familiarity.formations['4-3-3']);
+
+  // Plan B edits
+  session.setPlan('B', 'low-block');
+  assert.equal(session.setPlanFormation('B', '3-5-2'), true);
+  assert.equal(session.setPlanInstruction('B', 'marking', 'manToMan'), true);
+
+  const input = session.prepareKickOff();
+  const plans = /** @type {any} */ (input.home.tacticalPlans);
+  assert.deepEqual(validateMatchInput(input, config), []);
+  assert.equal(input.home.formationId, '4-3-3');
+  assert.equal(input.home.instructions?.tempo, 'slow', 'kickoff uses Plan A as prepared');
+  assert.equal(plans.planA.formationId, '4-3-3');
+  assert.equal(plans.planA.instructions.tempo, 'fast', 'planA keeps the trained preset profile');
+  assert.equal(plans.planA.customInstructions.tempo, 'slow');
+  assert.equal(plans.planA.formFam, session.familiarity.formations['4-3-3']);
+  assert.equal(plans.planB.formationId, '3-5-2');
+  assert.equal(plans.planB.customInstructions.marking, 'manToMan');
+
+  // Reverting the option clears the instruction edit; the formation edit stays
+  assert.equal(session.setPlanInstruction('A', 'tempo', 'fast'), true);
+  assert.equal(session.planEdits.A.instructions, null);
+  assert.ok(session.planEdited('A'));
+  // Picking the preset's own formation collapses that edit too
+  session.setPlanFormation('A', '4-2-3-1');
+  assert.equal(session.planEdited('A'), false);
+  assert.equal(/** @type {any} */ (session.prepareKickOff().home.tacticalPlans).planA.customInstructions, undefined);
+
+  // Changing a plan's style drops its edits; resetPlan clears explicitly
+  session.setPlanInstruction('A', 'marking', 'manToMan');
+  session.setPlan('A', 'tiki-taka');
+  assert.equal(session.planEdited('A'), false);
+  assert.ok(session.planEdited('B'));
+  session.resetPlan('B');
+  assert.equal(session.planEdited('B'), false);
+  assert.equal(session.planFormation('B'), '5-4-1');
 });

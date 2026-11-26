@@ -54,7 +54,7 @@ Seven independent Goldfish reviews checked the concept against the codebase: `eg
 * The 6 tests in `tests/e2e/ui-flows.spec.js` change `const MATCH = '/?seed=22'` to **`'/?seed=22#match'`** (see Correction 1). New E2E tests cover Pre-Match -> Match -> Post-Match -> Next Match.
 * The Debug Viewer link `href="#"` (`main.js:96`) becomes `href="#match"`.
 * `teardownRoute` must close the shared `dialogView` and destroy the `MatchController` before it mounts the Post-Match or Pre-Match screen.
-* **`H1/H2` stay as they are.** The `stats.header` text and the E2E regex at `ui-flows.spec.js:387` are not touched. Period keys `P1/P2/EX1/EX2/PEN` are removed from Phase 1.
+* **Period labels are localized** (added after Phase 1): `stats.periodH1`…`periodPEN` give en-GB `H1/H2/ET1/ET2/PEN` and pt-PT `PT1/PT2/EX1/EX2/PEN`, used by `stats.header` and the scoreboard clock. The engine plays two halves only, so the extra-time and shoot-out labels are not shown yet.
 
 ### 4. Commands, remapping with fewer than 11 players, and replay (resolved)
 

@@ -29,6 +29,16 @@ function clamp(v, lo, hi) {
 }
 
 /**
+ * The instructions a plan slot is played with: the manager's pre-match `customInstructions` when present,
+ * else its trained `instructions` profile.
+ * @param {{instructions?: Record<string, string>, customInstructions?: Record<string, string>} | null | undefined} slot
+ * @returns {Record<string, string> | undefined}
+ */
+export function preparedInstructions(slot) {
+  return slot?.customInstructions ?? slot?.instructions;
+}
+
+/**
  * Counts how many instructions in `instrCfg` differ between `activeInstructions` and `trainedInstructions`.
  * Omitted keys default to `instrCfg[id].default`.
  * @param {Record<string, any> | undefined} instrCfg `config.tactics.instructions`
@@ -75,7 +85,7 @@ export function deriveEffectiveFamiliarity(instrCfg, plan, activeInstructions) {
  * Returns the knob modifiers for an effective familiarity score, or `null` when Fluid (`>= 80`, exact no-op).
  * - `80..100`: `null`
  * - `50..79`: linear `noiseMul` ramp from `1.00` (at 80) to `1.06` (at 50)
- * - `0..49`: linear `noiseMul` ramp from `1.06` (at 50) to `1.12` (at 0) and `drainMul` from `1.00` (at 50) to `1.05` (at 0)
+ * - `0..49`: linear `noiseMul` ramp from `1.06` (at 50) to `1.50` (at 0) and `drainMul` from `1.00` (at 50) to `1.20` (at 0)
  * @param {number} effective
  * @returns {Readonly<Record<string, number>> | null}
  */
@@ -86,7 +96,7 @@ export function familiarityKnobsFor(effective) {
     return Object.freeze({ noiseMul: 1 + 0.06 * ((80 - eff) / 30) });
   }
   return Object.freeze({
-    noiseMul: 1.06 + 0.06 * ((50 - eff) / 50),
-    drainMul: 1 + 0.05 * ((50 - eff) / 50),
+    noiseMul: 1.06 + 0.44 * ((50 - eff) / 50),
+    drainMul: 1 + 0.2 * ((50 - eff) / 50),
   });
 }

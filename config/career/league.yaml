@@ -1,0 +1,354 @@
+# Phase 2A single-division league configuration (docs/designs/career_mode_phase2.md).
+# 16 clubs -> 30 double round-robin rounds (240 matches/season).
+id: primeira-liga-ff
+nameEn: "Premier Division"
+namePt: "Primeira Divisão"
+teamCount: 16
+
+points:
+  win: 3
+  draw: 1
+  loss: 0
+
+tieBreakers:
+  - points
+  - goalDiff
+  - goalsFor
+  - headToHead
+  - name
+
+zones:
+  champion: 1
+  continental: 4
+  relegation: 3
+
+discipline:
+  yellowSuspensionThreshold: 5
+  secondYellowBanMatches: 1
+  straightRedBanMatches: 2
+
+recovery:
+  baseFitnessGain: 0.28
+  minFitness: 0.35
+  injuredReturnFitness: 0.80
+  moraleNeutral: 75
+  moraleReversion: 0.15
+  moraleMin: 35
+  moraleMax: 95
+
+# 22-player squad template (guarantees rotation depth + 3 GKs for injury/ban resilience).
+rosterTemplate:
+  GK: 3
+  CB: 4
+  FB: 4
+  MF: 5
+  W: 3
+  ST: 3
+
+names:
+  first:
+    - Afonso
+    - Alexandre
+    - André
+    - António
+    - Bernardo
+    - Bruno
+    - Carlos
+    - Daniel
+    - David
+    - Diogo
+    - Duarte
+    - Eduardo
+    - Fábio
+    - Filipe
+    - Francisco
+    - Gabriel
+    - Gonçalo
+    - Guilherme
+    - Henrique
+    - Hugo
+    - Inácio
+    - João
+    - Joaquim
+    - Jorge
+    - José
+    - Leandro
+    - Lourenço
+    - Lucas
+    - Luís
+    - Manuel
+    - Marco
+    - Martim
+    - Mateus
+    - Miguel
+    - Nuno
+    - Paulo
+    - Pedro
+    - Rafael
+    - Ricardo
+    - Rodrigo
+    - Rui
+    - Samuel
+    - Sérgio
+    - Simão
+    - Tiago
+    - Tomás
+    - Vasco
+    - Vítor
+  last:
+    - Almeida
+    - Alves
+    - Antunes
+    - Araújo
+    - Azevedo
+    - Baptista
+    - Barbosa
+    - Barros
+    - Borges
+    - Campos
+    - Cardoso
+    - Carvalho
+    - Castro
+    - Coelho
+    - Correia
+    - Costa
+    - Cunha
+    - Dias
+    - Domingues
+    - Esteves
+    - Faria
+    - Fernandes
+    - Ferreira
+    - Figueiredo
+    - Fonseca
+    - Freitas
+    - Gomes
+    - Gonçalves
+    - Guerreiro
+    - Henriques
+    - Jesus
+    - Leal
+    - Leite
+    - Lima
+    - Lopes
+    - Loureiro
+    - Macedo
+    - Machado
+    - Magalhães
+    - Marques
+    - Martins
+    - Matos
+    - Medeiros
+    - Mendes
+    - Miranda
+    - Monteiro
+    - Moreira
+    - Neves
+    - Nogueira
+    - Nunes
+    - Oliveira
+    - Pacheco
+    - Paiva
+    - Pereira
+    - Pinheiro
+    - Pinto
+    - Pires
+    - Ramos
+    - Reis
+    - Ribeiro
+    - Rocha
+    - Rodrigues
+    - Sá
+    - Santos
+    - Saraiva
+    - Silva
+    - Simões
+    - Soares
+    - Sousa
+    - Tavares
+    - Teixeira
+    - Torres
+    - Vale
+    - Vasconcelos
+    - Vaz
+    - Vieira
+
+clubs:
+  - id: atletico-mar
+    name: "Atlético do Mar"
+    shortName: "ATM"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#b91c1c", secondary: "#ffffff" }
+    targetOvr: 84
+    planA: gegenpress
+    planB: control-possession
+  - id: porto-real
+    name: "FC Porto Real"
+    shortName: "FPR"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#1d4ed8", secondary: "#f8fafc" }
+    targetOvr: 83
+    planA: tiki-taka
+    planB: vertical-tiki-taka
+  - id: sporting-sul
+    name: "Sporting do Sul"
+    shortName: "SPS"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#15803d", secondary: "#ffffff" }
+    targetOvr: 82
+    planA: fluid-counter
+    planB: wing-play
+  - id: estrela-norte
+    name: "Estrela do Norte"
+    shortName: "ESN"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#7c3aed", secondary: "#fde047" }
+    targetOvr: 80
+    planA: vertical-tiki-taka
+    planB: balanced
+  - id: rio-azul
+    name: "Rio Azul"
+    shortName: "RAZ"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#2563eb", secondary: "#e0f2fe" }
+    targetOvr: 78
+    planA: balanced
+    planB: wing-play
+    squadFile: sample-home
+  - id: serra-verde
+    name: "Serra Verde"
+    shortName: "SRV"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#16a34a", secondary: "#f0fdf4" }
+    targetOvr: 78
+    planA: wing-play
+    planB: low-block
+    squadFile: sample-away
+  - id: vitoria-brava
+    name: "Vitória Brava"
+    shortName: "VBR"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#111827", secondary: "#ffffff" }
+    targetOvr: 77
+    planA: control-possession
+    planB: balanced
+  - id: uniao-douro
+    name: "União do Douro"
+    shortName: "UDO"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#d97706", secondary: "#1e293b" }
+    targetOvr: 76
+    planA: direct-counter
+    planB: low-block
+  - id: academica-vales
+    name: "Académica dos Vales"
+    shortName: "ACV"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#0f172a", secondary: "#e2e8f0" }
+    targetOvr: 75
+    planA: tiki-taka
+    planB: control-possession
+  - id: costa-dourada
+    name: "Costa Dourada SC"
+    shortName: "CDS"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#ca8a04", secondary: "#1e3a8a" }
+    targetOvr: 74
+    planA: wing-play
+    planB: fluid-counter
+  - id: castelo-branco-fc
+    name: "Castelo Novo FC"
+    shortName: "CNF"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#991b1b", secondary: "#fef08a" }
+    targetOvr: 73
+    planA: route-one
+    planB: low-block
+  - id: ribeira-alta
+    name: "Ribeira Alta"
+    shortName: "RAL"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#0284c7", secondary: "#ffffff" }
+    targetOvr: 72
+    planA: balanced
+    planB: direct-counter
+  - id: pinhal-fc
+    name: "Pinhal FC"
+    shortName: "PFC"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#047857", secondary: "#fde68a" }
+    targetOvr: 71
+    planA: low-block
+    planB: direct-counter
+  - id: montanha-sc
+    name: "Montanha SC"
+    shortName: "MSC"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#475569", secondary: "#f8fafc" }
+    targetOvr: 70
+    planA: direct-counter
+    planB: route-one
+  - id: farol-atlantico
+    name: "Farol Atlântico"
+    shortName: "FAT"
+    gender: masc
+    artDef: "o"
+    contractionDe: "do"
+    contractionEm: "no"
+    colors: { primary: "#0369a1", secondary: "#fbbf24" }
+    targetOvr: 69
+    planA: fluid-counter
+    planB: low-block
+  - id: vila-franca-sc
+    name: "Vila Nova SC"
+    shortName: "VNS"
+    gender: fem
+    artDef: "a"
+    contractionDe: "da"
+    contractionEm: "na"
+    colors: { primary: "#7e22ce", secondary: "#ffffff" }
+    targetOvr: 68
+    planA: low-block
+    planB: route-one

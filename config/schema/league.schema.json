@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "league.schema.json",
+  "title": "career/league.yaml",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "nameEn": {
+      "type": "string",
+      "minLength": 1
+    },
+    "namePt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "teamCount": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 24,
+      "multipleOf": 2
+    },
+    "points": {
+      "type": "object",
+      "properties": {
+        "win": { "type": "integer", "minimum": 0 },
+        "draw": { "type": "integer", "minimum": 0 },
+        "loss": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["win", "draw", "loss"],
+      "additionalProperties": false
+    },
+    "tieBreakers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["points", "goalDiff", "goalsFor", "headToHead", "name"]
+      }
+    },
+    "zones": {
+      "type": "object",
+      "properties": {
+        "champion": { "type": "integer", "minimum": 1 },
+        "continental": { "type": "integer", "minimum": 0 },
+        "relegation": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["champion", "continental", "relegation"],
+      "additionalProperties": false
+    },
+    "discipline": {
+      "type": "object",
+      "properties": {
+        "yellowSuspensionThreshold": { "type": "integer", "minimum": 1 },
+        "secondYellowBanMatches": { "type": "integer", "minimum": 1 },
+        "straightRedBanMatches": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["yellowSuspensionThreshold", "secondYellowBanMatches", "straightRedBanMatches"],
+      "additionalProperties": false
+    },
+    "recovery": {
+      "type": "object",
+      "properties": {
+        "baseFitnessGain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "minFitness": { "type": "number", "minimum": 0.1, "maximum": 1 },
+        "injuredReturnFitness": { "type": "number", "minimum": 0.1, "maximum": 1 },
+        "moraleNeutral": { "type": "number", "minimum": 0, "maximum": 100 },
+        "moraleReversion": { "type": "number", "minimum": 0, "maximum": 1 },
+        "moraleMin": { "type": "number", "minimum": 0, "maximum": 100 },
+        "moraleMax": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "required": [
+        "baseFitnessGain",
+        "minFitness",
+        "injuredReturnFitness",
+        "moraleNeutral",
+        "moraleReversion",
+        "moraleMin",
+        "moraleMax"
+      ],
+      "additionalProperties": false
+    },
+    "rosterTemplate": {
+      "type": "object",
+      "properties": {
+        "GK": { "type": "integer", "minimum": 2 },
+        "CB": { "type": "integer", "minimum": 2 },
+        "FB": { "type": "integer", "minimum": 2 },
+        "MF": { "type": "integer", "minimum": 3 },
+        "W": { "type": "integer", "minimum": 2 },
+        "ST": { "type": "integer", "minimum": 2 }
+      },
+      "required": ["GK", "CB", "FB", "MF", "W", "ST"],
+      "additionalProperties": false
+    },
+    "names": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "type": "array",
+          "minItems": 20,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "last": {
+          "type": "array",
+          "minItems": 20,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": ["first", "last"],
+      "additionalProperties": false
+    },
+    "clubs": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "shortName": { "type": "string", "minLength": 2, "maxLength": 4 },
+          "gender": { "type": "string", "enum": ["masc", "fem"] },
+          "artDef": { "type": "string", "minLength": 1 },
+          "contractionDe": { "type": "string", "minLength": 1 },
+          "contractionEm": { "type": "string", "minLength": 1 },
+          "colors": {
+            "type": "object",
+            "properties": {
+              "primary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "secondary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            },
+            "required": ["primary", "secondary"],
+            "additionalProperties": false
+          },
+          "targetOvr": { "type": "number", "minimum": 50, "maximum": 95 },
+          "planA": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "planB": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "squadFile": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        },
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "gender",
+          "artDef",
+          "contractionDe",
+          "contractionEm",
+          "colors",
+          "targetOvr",
+          "planA",
+          "planB"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "nameEn",
+    "namePt",
+    "teamCount",
+    "points",
+    "tieBreakers",
+    "zones",
+    "discipline",
+    "recovery",
+    "rosterTemplate",
+    "names",
+    "clubs"
+  ],
+  "additionalProperties": false
+}

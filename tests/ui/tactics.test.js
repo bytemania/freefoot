@@ -212,3 +212,56 @@ test('TacticsView: Plan A/B pills, staged Plan B preview, Reset to plan, and can
   refresh();
   assert.ok(els['#tac-status'].classList.contains('is-hidden'));
 });
+
+test('TacticsView: staging switch to a customized plan + Reset to plan sends trained instructions on Confirm', () => {
+  const seed = 13;
+  const home = generateSquad('A', (seed ^ 0xa5a5a5a5) >>> 0, config, { side: 'home', controlledBy: 'human' });
+  const away = generateSquad('A', (seed ^ 0x5a5a5a5a) >>> 0, config, { side: 'away', controlledBy: 'ai' });
+  const gegen = config.tacticalPresets.presets.find((/** @type {any} */ p) => p.id === 'gegenpress');
+  const lowBlock = config.tacticalPresets.presets.find((/** @type {any} */ p) => p.id === 'low-block');
+  home.formationId = gegen.formationId;
+  home.instructions = { ...gegen.instructions };
+  home.tacticalPlans = {
+    planA: { tacticId: gegen.id, formationId: gegen.formationId, instructions: { ...gegen.instructions }, formFam: 80, instrFam: 80 },
+    planB: {
+      tacticId: lowBlock.id,
+      formationId: lowBlock.formationId,
+      instructions: { ...lowBlock.instructions },
+      customInstructions: { ...lowBlock.instructions, tempo: 'fast' },
+      formFam: 80,
+      instrFam: 80,
+    },
+  };
+  const ctrl = new MatchController({ input: { v: 1, seed, configHash, home, away }, config, mode: 'full', schedule: () => 1, cancelSchedule: () => {} });
+  toOpenPlay(ctrl);
+
+  const locale = new LocaleManager({ uiStrings: config.uiStrings, initial: 'en-GB' });
+  /** @type {any[]} */
+  const sent = [];
+  const view = new TacticsView({ locale, instructions: config.tactics.instructions, onCommand: (cmd) => (sent.push(cmd), ctrl.queueCommand(cmd)) });
+  const { tap } = mount(view);
+  view.update({ state: ctrl.engine.state, playbackState: ctrl.playbackState });
+
+  // Stage Plan B (prepared tempo = 'fast'), tweak tempo and revert back to 'fast' -> only SWITCH_TACTIC_PLAN sent
+  tap({ 'data-plan': 'B' });
+  tap({ 'data-instr': 'tempo', 'data-opt': 'standard' });
+  tap({ 'data-instr': 'tempo', 'data-opt': 'fast' });
+  tap({ 'data-tac-confirm': '1' });
+  assert.deepEqual(sent.map((c) => c.type), ['SWITCH_TACTIC_PLAN']);
+
+  // Cancel, re-stage Plan B, click Reset to plan (trained tempo = 'slow'), Confirm -> sends SWITCH + SET_INSTRUCTIONS
+  view.update({ state: ctrl.engine.state, playbackState: ctrl.playbackState });
+  tap({ 'data-plan': 'A' });
+  view.update({ state: ctrl.engine.state, playbackState: ctrl.playbackState });
+  sent.length = 0;
+  tap({ 'data-plan': 'B' });
+  tap({ 'data-tac-reset': '1' });
+  tap({ 'data-tac-confirm': '1' });
+  assert.deepEqual(sent.map((c) => c.type), ['SWITCH_TACTIC_PLAN', 'SET_INSTRUCTIONS']);
+  assert.equal(sent[1].payload.instructions.tempo, lowBlock.instructions.tempo);
+
+  // Advance to stoppage and confirm trained instructions (not customInstructions) take effect
+  for (let i = 0; i < 6000 && ctrl.engine.state.teams[0].activePlan !== 'B'; i++) ctrl.stepTicks(1);
+  assert.equal(ctrl.engine.state.teams[0].activePlan, 'B');
+  assert.equal(ctrl.engine.state.teams[0].instructions.tempo, lowBlock.instructions.tempo);
+});

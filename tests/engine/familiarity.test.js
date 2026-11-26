@@ -10,7 +10,8 @@ import {
   deriveEffectiveFamiliarity,
   familiarityKnobsFor,
 } from '../../src/engine/tactics/Familiarity.js';
-import { computeOptimalSlotAssignments, setFormation } from '../../src/engine/tactics/Formation.js';
+import { computeAnchors, computeOptimalSlotAssignments, setFormation } from '../../src/engine/tactics/Formation.js';
+import { PHASE } from '../../src/engine/state/TeamState.js';
 import { standInKeeper } from '../../src/engine/commands/Forced.js';
 import { inspectPitch } from '../../src/engine/debug/inspect.js';
 
@@ -94,7 +95,7 @@ test('Familiarity: override penalty (-12 per deviated instruction) and knob ramp
   const k50 = familiarityKnobsFor(50);
   assert.ok(k50 !== null && Math.abs(k50.noiseMul - 1.06) < 1e-9 && k50.drainMul === undefined);
   const k0 = familiarityKnobsFor(0);
-  assert.ok(k0 !== null && Math.abs(k0.noiseMul - 1.12) < 1e-9 && Math.abs(k0.drainMul - 1.05) < 1e-9);
+  assert.ok(k0 !== null && Math.abs(k0.noiseMul - 1.5) < 1e-9 && Math.abs(k0.drainMul - 1.2) < 1e-9);
 });
 
 test('validateMatchInput enforces tacticalPlans invariants including 11-slot formations', () => {
@@ -109,7 +110,7 @@ test('validateMatchInput enforces tacticalPlans invariants including 11-slot for
   const sameId = makeInput({
     tacticalPlans: makePlans({ planB: { tacticId: 'balanced', formationId: '4-4-2', instructions: {}, formFam: 80, instrFam: 80 } }),
   });
-  assert.ok(validateMatchInput(sameId, config).some((e) => e.includes('must differ from planA.tacticId')));
+  assert.deepEqual(validateMatchInput(sameId, config), [], 'Plan A and Plan B may share a tacticId');
 
   const mismatchForm = makeInput({
     tacticalPlans: makePlans({ planA: { tacticId: 'wing-play', formationId: '4-4-2', instructions: {}, formFam: 80, instrFam: 80 } }),
@@ -323,4 +324,120 @@ test('Serialize/restore round-trip, planTicks batch invariance, MatchResult.rati
   assert.ok(res.planUsage?.home);
   assert.ok(res.planUsage.home.A.minutes >= 90);
   assert.equal(res.planUsage.away, undefined);
+});
+
+test('Pre-match customInstructions: Plan A kicks off with them (-12 per deviation from tick 0), Plan B loads its own on switch', () => {
+  const customInput = makeInput({
+    instructions: { tempo: 'fast', directness: 'direct' },
+    tacticalPlans: makePlans({
+      planA: { tacticId: 'balanced', formationId: '4-3-3', instructions: {}, customInstructions: { tempo: 'fast', directness: 'direct' }, formFam: 85, instrFam: 85 },
+      planB: { tacticId: 'wing-play', formationId: '4-4-2', instructions: { attackFocus: 'wings' }, customInstructions: { attackFocus: 'wings', defensiveLine: 'low' }, formFam: 85, instrFam: 60 },
+    }),
+  });
+  assert.deepEqual(validateMatchInput(customInput, config), []);
+  const eng = MatchEngine.create(customInput, config, { debug: true });
+  assert.equal(eng.state.teams[0].instructions.tempo, 'fast');
+  assert.equal(eng.state.teams[0].instructions.directness, 'direct');
+  assert.equal(eng.state.teams[0].familiarityModified, true);
+  assert.equal(inspectPitch(eng.state).teams[0].familiarity?.effective, 75);
+  eng.step(120);
+  assert.equal(eng.state.teams[0].planTicks?.modA, 120);
+
+  // Switching to Plan B loads its customInstructions (not just the trained profile) and marks it Modified
+  assert.equal(eng.applyCommand({ issuer: 'human', type: 'SWITCH_TACTIC_PLAN', teamIndex: 0, payload: { plan: 'B' } }).ok, true);
+  let switched = false;
+  for (let i = 0; i < 600 && !switched; i++) {
+    if (eng.step(20).events.some((e) => e.type === 'FORMATION_CHANGE' && e.meta.plan === 'B')) switched = true;
+  }
+  assert.equal(switched, true);
+  assert.equal(eng.state.teams[0].instructions.attackFocus, 'wings');
+  assert.equal(eng.state.teams[0].instructions.defensiveLine, 'low');
+  assert.equal(eng.state.teams[0].familiarityModified, true);
+  // 0.6*85 + 0.4*(60-12) = 70.2 -> 70
+  assert.equal(inspectPitch(eng.state).teams[0].familiarity?.effective, 70);
+  const replayed = MatchEngine.replay(customInput, config, eng.getCommandLog(), eng.state.tick);
+  assert.equal(replayed.engine.state.hash(), eng.state.hash());
+});
+
+test('validateMatchInput: kick-off instructions must match Plan A as prepared; customInstructions are validated', () => {
+  const mismatch = makeInput({
+    instructions: { tempo: 'slow' },
+    tacticalPlans: makePlans({ planA: { tacticId: 'balanced', formationId: '4-3-3', instructions: {}, customInstructions: { tempo: 'fast' }, formFam: 85, instrFam: 85 } }),
+  });
+  assert.ok(validateMatchInput(mismatch, config).some((e) => e.includes('home.instructions must match')));
+
+  const notTrained = makeInput({ instructions: { tempo: 'slow' }, tacticalPlans: makePlans() });
+  assert.ok(validateMatchInput(notTrained, config).some((e) => e.includes('home.instructions must match')));
+
+  const badCustom = makeInput({
+    tacticalPlans: makePlans({ planB: { tacticId: 'wing-play', formationId: '4-4-2', instructions: {}, customInstructions: { tempo: 'turbo' }, formFam: 85, instrFam: 60 } }),
+  });
+  assert.ok(validateMatchInput(badCustom, config).some((e) => e.includes('planB.customInstructions')));
+});
+
+test('3-CB formations keep the central CB centred in BUILD_UP and space high wing-backs with midfield', () => {
+  const input = makeInput();
+  const eng = MatchEngine.create(input, config);
+  const s = eng.state;
+  s.restart.state = 'IN_PLAY';
+  setFormation(s, s.teams[0], '3-5-2');
+  s.teams[0].phase = PHASE.BUILD_UP;
+  s.ball.owner = 0; // home owns ball (blend = 1)
+  s.ball.x = 20;
+  s.ball.y = 34; // dead centre
+  computeAnchors(s, s.teams[0]);
+  const slots352 = config.tactics.formations['3-5-2'].slots;
+  const cbs = s.players.filter((p) => p.team === 0 && p.onPitch === 1 && slots352[p.slot]?.role === 'CB');
+  assert.equal(cbs.length, 3);
+  const midCb = cbs.find((p) => slots352[p.slot].defend[1] === 0.5);
+  assert.ok(midCb, '3-5-2 has a central CB at y = 0.5');
+  assert.ok(Math.abs(midCb.ty - 34) < 1e-6, `central CB stays centred during BUILD_UP (got ty=${midCb.ty})`);
+  // Out of possession with ball wide: 3 CBs stay distinct from high wing-backs in spaceLine
+  s.teams[0].phase = PHASE.DEFEND;
+  s.ball.owner = 24;
+  s.ball.x = 60;
+  s.ball.y = 6;
+  computeAnchors(s, s.teams[0]);
+  const sortedCbY = cbs.map((p) => p.ty).sort((a, b) => a - b);
+  assert.ok(sortedCbY[1] - sortedCbY[0] >= s.k.weights.offBall.lineMinGap - 1e-6);
+  assert.ok(sortedCbY[2] - sortedCbY[1] >= s.k.weights.offBall.lineMinGap - 1e-6);
+});
+
+test('AiCoach with tacticalPlans emits SWITCH_TACTIC_PLAN when losing late and never raw SET_FORMATION on red cards', () => {
+  const input = makeInput();
+  input.away.controlledBy = 'ai';
+  input.away.formationId = '4-3-3';
+  input.away.instructions = {};
+  input.away.tacticalPlans = makePlans({
+    planA: { tacticId: 'balanced', formationId: '4-3-3', instructions: {}, formFam: 90, instrFam: 90 },
+    planB: { tacticId: 'wing-play', formationId: '4-4-2', instructions: { attackFocus: 'wings' }, formFam: 90, instrFam: 90 },
+  });
+  assert.deepEqual(validateMatchInput(input, config), []);
+
+  const eng = MatchEngine.create(input, config);
+  const s = eng.state;
+  // Simulate second half past losingLate.minute (70') with away trailing 1-0 and an away red card
+  s.clock.half = 2;
+  s.clock.halfTick = 26 * 60 * 20; // minute 71
+  s.teams[0].score = 1;
+  s.teams[1].score = 0;
+  s.players[22].card = 2; // away outfielder sent off
+  s.players[22].onPitch = 0;
+  s.rebuildOnPitchList();
+
+  eng.step(20); // triggers AiCoach.evaluate at tick % 20 === 0
+  const aiCmds = eng.getCommandLog().filter((c) => c.issuer === 'ai' && c.teamIndex === 1);
+  assert.ok(aiCmds.some((c) => c.type === 'SWITCH_TACTIC_PLAN' && c.payload.plan === 'B'), 'AI switches to Plan B when losing late');
+  assert.equal(aiCmds.some((c) => c.type === 'SET_FORMATION'), false, 'AI never emits raw SET_FORMATION with tacticalPlans');
+
+  // Advance to stoppage and confirm Plan B takes effect (reduced to 10-man shape)
+  let switched = false;
+  for (let i = 0; i < 600 && !switched; i++) {
+    if (eng.step(20).events.some((e) => e.type === 'FORMATION_CHANGE' && e.teamIndex === 1 && e.meta.plan === 'B')) {
+      switched = true;
+    }
+  }
+  assert.equal(switched, true);
+  assert.equal(s.teams[1].activePlan, 'B');
+  assert.equal(s.teams[1].instructions.attackFocus, 'wings');
 });

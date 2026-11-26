@@ -39,6 +39,8 @@ const KEY_EVENT_TYPES = new Set(['GOAL', 'YELLOW_CARD', 'RED_CARD', 'VAR_DECISIO
  * @property {string} name
  * @property {string} shortName
  * @property {string} role
+ * @property {number} slot the player's slot in the kick-off formation (`formationIds`): a starter's own, a
+ *   substitute's from the player they replaced; -1 for an unused substitute
  * @property {number} minutes
  * @property {number} distanceKm
  * @property {number} fitness
@@ -71,6 +73,7 @@ const KEY_EVENT_TYPES = new Set(['GOAL', 'YELLOW_CARD', 'RED_CARD', 'VAR_DECISIO
  * @property {KeyEventEntry[]} keyEvents
  * @property {Record<string, any>} stats
  * @property {ReportPlayerEntry[]} players
+ * @property {{home: string, away: string}} formationIds kick-off formations, for `ReportPlayerEntry.slot`
  * @property {{plans: PlanProgressionEntry[], deltas: import('./TacticalFamiliarityStore.js').FamiliarityDeltas} | null} familiarity
  */
 
@@ -107,6 +110,7 @@ function computeFamiliarityProgression(plans, usage, instrCfg) {
   const minB = usage.B.minutes;
   const modB = usage.B.modifiedMinutes;
   const sharedFormation = slotA.formationId === slotB.formationId;
+  const sharedTactic = slotA.tacticId === slotB.tacticId;
 
   /** @param {number} minutes @param {number} modifiedMinutes @param {number} currentVal */
   const instrDeltaFor = (minutes, modifiedMinutes, currentVal) => {
@@ -136,11 +140,11 @@ function computeFamiliarityProgression(plans, usage, instrCfg) {
     formDeltas[slotB.formationId] = formDeltaFor(minB, slotB.formFam);
   }
 
+  // Plans sharing a philosophy train it once, on their combined minutes (like a shared formation)
   /** @type {Record<string, number>} */
-  const tacticDeltas = {
-    [slotA.tacticId]: instrDeltaA,
-    [slotB.tacticId]: instrDeltaB,
-  };
+  const tacticDeltas = sharedTactic
+    ? { [slotA.tacticId]: instrDeltaFor(minA + minB, modA + modB, slotA.instrFam) }
+    : { [slotA.tacticId]: instrDeltaA, [slotB.tacticId]: instrDeltaB };
 
   /** @param {'A' | 'B'} planKey @param {import('../../engine/contracts/MatchInput.js').TacticalPlanSlot} slot @param {number} minutes */
   const buildEntry = (planKey, slot, minutes) => {
@@ -178,6 +182,30 @@ function computeFamiliarityProgression(plans, usage, instrCfg) {
  */
 export function buildMatchReport({ input, result, config }) {
   const inputPlayers = [...input.home.players, ...input.away.players];
+  // Line-up slots: starters (0-10 of each 18) hold their kick-off slot; a substitute takes the slot of the
+  // player they replaced (SUBSTITUTION: actor out, secondary in), except a backup GK brought on for a
+  // sacrificed outfield player after a keeper red card takes slot 0 (GK).
+  const gkSentOff = [false, false];
+  const slots = result.players.map((rp) => (rp.index % 18 < 11 ? rp.index % 18 : -1));
+  for (const ev of result.events) {
+    if (
+      (ev.type === 'RED_CARD' || (ev.type === 'VAR_DECISION' && ev.meta?.outcome === 'redCardUpgraded')) &&
+      ev.actorIndex >= 0 &&
+      slots[ev.actorIndex] === 0 &&
+      (ev.teamIndex === 0 || ev.teamIndex === 1)
+    ) {
+      gkSentOff[ev.teamIndex] = true;
+    } else if (ev.type === 'SUBSTITUTION' && ev.actorIndex >= 0) {
+      const inIdx = ev.secondaryIndices?.[0] ?? -1;
+      if (inIdx < 0) continue;
+      if ((ev.teamIndex === 0 || ev.teamIndex === 1) && gkSentOff[ev.teamIndex] && inputPlayers[inIdx]?.role === 'GK') {
+        slots[inIdx] = 0;
+        gkSentOff[ev.teamIndex] = false;
+      } else {
+        slots[inIdx] = slots[ev.actorIndex];
+      }
+    }
+  }
   /** @type {ReportPlayerEntry[]} */
   const players = result.players.map((rp) => {
     const meta = inputPlayers[rp.index];
@@ -189,6 +217,7 @@ export function buildMatchReport({ input, result, config }) {
       name: meta?.name ?? rp.id,
       shortName: meta?.shortName || meta?.name || rp.id,
       role: meta?.role ?? 'MF',
+      slot: slots[rp.index] ?? -1,
       minutes: rp.minutes,
       distanceKm: rp.distanceKm,
       fitness: rp.fitness,
@@ -311,6 +340,7 @@ export function buildMatchReport({ input, result, config }) {
     keyEvents,
     stats: result.stats,
     players,
+    formationIds: { home: input.home.formationId, away: input.away.formationId },
     familiarity,
   });
 }

@@ -108,6 +108,8 @@ export function pickAiPreset(seed, presets) {
 /**
  * Builds a validated Matchday `MatchInput` with human Plan A / Plan B `tacticalPlans` and a
  * deterministically seeded, formation-aligned AI opponent (with `tacticalPlans` omitted).
+ * Each plan's `formationId` defaults to its preset's; `instructions` stays the preset's trained profile and
+ * pre-match tweaks travel as `customInstructions` (Plan A's also become the kick-off `home.instructions`).
  * @param {{
  *   seed: number,
  *   config: any,
@@ -117,6 +119,10 @@ export function pickAiPreset(seed, presets) {
  *   homePlayers: any[],
  *   planAId: string,
  *   planBId: string,
+ *   planAFormationId?: string | null,
+ *   planBFormationId?: string | null,
+ *   planAInstructions?: Record<string, string> | null,
+ *   planBInstructions?: Record<string, string> | null,
  *   familiarity: import('./TacticalFamiliarityStore.js').FamiliarityRecordV1,
  * }} opts
  * @returns {import('../../engine/contracts/MatchInput.js').MatchInput}
@@ -130,35 +136,43 @@ export function buildMatchdayInput({
   homePlayers,
   planAId,
   planBId,
+  planAFormationId = null,
+  planBFormationId = null,
+  planAInstructions = null,
+  planBInstructions = null,
   familiarity,
 }) {
   const presets = config.tacticalPresets.presets;
   const presetA = presets.find((/** @type {any} */ p) => p.id === planAId) ?? presets[0];
-  const presetB = presets.find((/** @type {any} */ p) => p.id === planBId && p.id !== presetA.id) ?? presets[1];
+  const presetB = presets.find((/** @type {any} */ p) => p.id === planBId) ?? presets[1];
   const aiPreset = pickAiPreset(seed, presets);
   const aiSlots = config.tactics.formations[aiPreset.formationId].slots;
   const alignedAwayPlayers = autoPickBestXI(awaySquad.players, aiSlots, config.roles);
 
-  const input = createDefaultMatchInput({ seed, configHash, homeSquad, awaySquad });
-  input.home.formationId = presetA.formationId;
-  input.home.instructions = clone(presetA.instructions ?? {});
-  input.home.players = clone(homePlayers);
-  input.home.tacticalPlans = {
-    planA: {
-      tacticId: presetA.id,
-      formationId: presetA.formationId,
-      instructions: clone(presetA.instructions ?? {}),
-      formFam: familiarity.formations[presetA.formationId] ?? 50,
-      instrFam: familiarity.tactics[presetA.id] ?? 50,
-    },
-    planB: {
-      tacticId: presetB.id,
-      formationId: presetB.formationId,
-      instructions: clone(presetB.instructions ?? {}),
-      formFam: familiarity.formations[presetB.formationId] ?? 50,
-      instrFam: familiarity.tactics[presetB.id] ?? 50,
-    },
+  /**
+   * @param {any} preset
+   * @param {string | null} formationId
+   * @param {Record<string, string> | null} custom
+   */
+  const slotFor = (preset, formationId, custom) => {
+    const formId = formationId ?? preset.formationId;
+    return {
+      tacticId: preset.id,
+      formationId: formId,
+      instructions: clone(preset.instructions ?? {}),
+      ...(custom ? { customInstructions: clone(custom) } : {}),
+      formFam: familiarity.formations[formId] ?? 50,
+      instrFam: familiarity.tactics[preset.id] ?? 50,
+    };
   };
+  const planA = slotFor(presetA, planAFormationId, planAInstructions);
+  const planB = slotFor(presetB, planBFormationId, planBInstructions);
+
+  const input = createDefaultMatchInput({ seed, configHash, homeSquad, awaySquad });
+  input.home.formationId = planA.formationId;
+  input.home.instructions = clone(planA.customInstructions ?? planA.instructions);
+  input.home.players = clone(homePlayers);
+  input.home.tacticalPlans = { planA, planB };
 
   input.away.formationId = aiPreset.formationId;
   input.away.instructions = clone(aiPreset.instructions ?? {});

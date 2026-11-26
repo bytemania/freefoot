@@ -8,9 +8,30 @@ import { capacitorStorage } from '../storage.js';
 export const FAMILIARITY_STORAGE_KEY = 'freefoot.tacticalFamiliarity.v1';
 
 /**
+ * Normalizes a persistence scope identifier (`'default'` for Quick Match, or a career save scope).
+ * @param {unknown} scopeId
+ * @returns {string}
+ */
+export function normalizeScopeId(scopeId) {
+  if (typeof scopeId !== 'string') return 'default';
+  const trimmed = scopeId.trim();
+  return trimmed.length > 0 ? trimmed : 'default';
+}
+
+/**
+ * Resolves the storage key for a given familiarity scope. Keeps `'default'` on the Phase 1 key.
+ * @param {string} [scopeId]
+ * @returns {string}
+ */
+export function familiarityStorageKey(scopeId = 'default') {
+  const clean = normalizeScopeId(scopeId);
+  return clean === 'default' ? FAMILIARITY_STORAGE_KEY : `${FAMILIARITY_STORAGE_KEY}.${clean}`;
+}
+
+/**
  * @typedef {object} FamiliarityRecordV1
  * @property {1} schemaVersion
- * @property {'default'} scopeId
+ * @property {string} scopeId
  * @property {string} planA
  * @property {string} planB
  * @property {Record<string, number>} formations
@@ -31,9 +52,10 @@ function clampFam(v, fallback) {
 /**
  * Builds the first-launch familiarity record from compiled `config.tacticalPresets`.
  * @param {any} tacticalPresets
+ * @param {string} [scopeId]
  * @returns {FamiliarityRecordV1}
  */
-export function defaultFamiliarityRecord(tacticalPresets) {
+export function defaultFamiliarityRecord(tacticalPresets, scopeId = 'default') {
   /** @type {Record<string, number>} */
   const formations = {};
   for (const [id, val] of Object.entries(tacticalPresets.defaultFormations)) {
@@ -46,7 +68,7 @@ export function defaultFamiliarityRecord(tacticalPresets) {
   }
   return {
     schemaVersion: 1,
-    scopeId: 'default',
+    scopeId: normalizeScopeId(scopeId),
     planA: tacticalPresets.defaultSlots.planA,
     planB: tacticalPresets.defaultSlots.planB,
     formations,
@@ -59,10 +81,12 @@ export function defaultFamiliarityRecord(tacticalPresets) {
  * Falls back to defaults on unknown schemaVersion or malformed structures.
  * @param {any} raw
  * @param {any} tacticalPresets
+ * @param {string} [scopeId]
  * @returns {FamiliarityRecordV1}
  */
-export function sanitizeFamiliarityRecord(raw, tacticalPresets) {
-  const defaults = defaultFamiliarityRecord(tacticalPresets);
+export function sanitizeFamiliarityRecord(raw, tacticalPresets, scopeId) {
+  const resolvedScope = scopeId !== undefined ? normalizeScopeId(scopeId) : normalizeScopeId(raw?.scopeId);
+  const defaults = defaultFamiliarityRecord(tacticalPresets, resolvedScope);
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw) || raw.schemaVersion !== 1) {
     return defaults;
   }
@@ -79,12 +103,9 @@ export function sanitizeFamiliarityRecord(raw, tacticalPresets) {
       if (id in raw.tactics) tactics[id] = clampFam(raw.tactics[id], defaults.tactics[id]);
     }
   }
-  let planA = typeof raw.planA === 'string' && presetIds.has(raw.planA) ? raw.planA : defaults.planA;
-  let planB = typeof raw.planB === 'string' && presetIds.has(raw.planB) ? raw.planB : defaults.planB;
-  if (planA === planB) {
-    planB = tacticalPresets.presets.find((/** @type {any} */ p) => p.id !== planA)?.id ?? defaults.planB;
-  }
-  return { schemaVersion: 1, scopeId: 'default', planA, planB, formations, tactics };
+  const planA = typeof raw.planA === 'string' && presetIds.has(raw.planA) ? raw.planA : defaults.planA;
+  const planB = typeof raw.planB === 'string' && presetIds.has(raw.planB) ? raw.planB : defaults.planB;
+  return { schemaVersion: 1, scopeId: resolvedScope, planA, planB, formations, tactics };
 }
 
 /**
@@ -111,23 +132,24 @@ export function applyFamiliarityProgression(record, deltas) {
 
 export class TacticalFamiliarityStore {
   /**
-   * @param {{storage?: import('../storage.js').StorageAdapter, tacticalPresets: any, key?: string}} opts
+   * @param {{storage?: import('../storage.js').StorageAdapter, tacticalPresets: any, scopeId?: string, key?: string}} opts
    */
-  constructor({ storage = capacitorStorage(), tacticalPresets, key = FAMILIARITY_STORAGE_KEY }) {
+  constructor({ storage = capacitorStorage(), tacticalPresets, scopeId = 'default', key }) {
     this.storage = storage;
     this.tacticalPresets = tacticalPresets;
-    this.key = key;
+    this.scopeId = normalizeScopeId(scopeId);
+    this.key = key ?? familiarityStorageKey(this.scopeId);
   }
 
   /** @returns {Promise<FamiliarityRecordV1>} */
   async load() {
     try {
       const rawText = await this.storage.get(this.key);
-      if (!rawText) return defaultFamiliarityRecord(this.tacticalPresets);
+      if (!rawText) return defaultFamiliarityRecord(this.tacticalPresets, this.scopeId);
       const parsed = JSON.parse(rawText);
-      return sanitizeFamiliarityRecord(parsed, this.tacticalPresets);
+      return sanitizeFamiliarityRecord(parsed, this.tacticalPresets, this.scopeId);
     } catch {
-      return defaultFamiliarityRecord(this.tacticalPresets);
+      return defaultFamiliarityRecord(this.tacticalPresets, this.scopeId);
     }
   }
 
@@ -136,7 +158,12 @@ export class TacticalFamiliarityStore {
    * @returns {Promise<void>}
    */
   async save(record) {
-    const clean = sanitizeFamiliarityRecord(record, this.tacticalPresets);
+    const clean = sanitizeFamiliarityRecord(record, this.tacticalPresets, this.scopeId);
     await this.storage.set(this.key, JSON.stringify(clean));
+  }
+
+  /** Removes the persisted familiarity record for this scope. */
+  async clear() {
+    await this.storage.remove(this.key);
   }
 }

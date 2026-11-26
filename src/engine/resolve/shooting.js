@@ -25,11 +25,12 @@ const GOAL_HEIGHT = 2.44;
  * @param {{goalY: number, goalZ: number, vShot: number, onTarget: boolean, woodwork: boolean}} out
  * @param {number} [steady] fractional cut of the error radius (the shooter's morale; negative widens it)
  * @param {number} [distance] metres from goal (11 = the penalty spot, the reference)
+ * @param {number} [r0] base error radius (default `k.shot.r0`; a penalty passes `k.penalty.r0`)
  */
-export function shotPlacement(finishing, composure, pressure, aimY, aimZ, vAim, k, uY, uZ, out, steady = 0, distance = 11) {
+export function shotPlacement(finishing, composure, pressure, aimY, aimZ, vAim, k, uY, uZ, out, steady = 0, distance = 11, r0 = k.shot.r0) {
   const s = k.shot;
   const far = 1 + (s.r2 * (distance - 11)) / 11;
-  const r = s.r0 * (1 - 0.5 * n(finishing)) * (1 + s.r1 * pressure) * (1 - 0.3 * n(composure)) * (1 - steady) * (far < 0.5 ? 0.5 : far);
+  const r = r0 * (1 - 0.5 * n(finishing)) * (1 + s.r1 * pressure) * (1 - 0.3 * n(composure)) * (1 - steady) * (far < 0.5 ? 0.5 : far);
   const y = aimY + (uY * 2 - 1) * r;
   let z = aimZ + (uZ * 2 - 1) * r;
   if (z < 0) z = 0;
@@ -64,6 +65,26 @@ export function saveOutcome(reflexes, positioning, oneOnOnes, isOneOnOne, placem
   out.pSave = sigmoid(
     g.g0 + g.g1 * n(reflexes) + g.g2 * n(positioning) + (isOneOnOne ? g.g3 * n(oneOnOnes) : 0) - g.g4 * placement - (g.g5 * vShot) / 30 + (g.g6 * (distance - 11)) / 10,
   );
+  out.saved = u < out.pSave;
+  out.kind = vShot < g.h1 ? 'HELD' : edgeDist <= g.tippedDist ? 'TIPPED' : 'PARRIED';
+}
+
+/**
+ * A penalty's save: pSave = sigmoid(p0 + p1 n(reflexes) + p2 n(oneOnOnes) - p3 placement), from
+ * `k.penalty`; the kind of save (HELD / TIPPED / PARRIED) follows `saveOutcome`.
+ * @param {number} reflexes
+ * @param {number} oneOnOnes
+ * @param {number} placement 0 (central) to 1 (corner)
+ * @param {number} vShot
+ * @param {number} edgeDist distance in metres from the shot to the nearest frame edge
+ * @param {any} k
+ * @param {number} u
+ * @param {{pSave: number, saved: boolean, kind: 'HELD' | 'PARRIED' | 'TIPPED'}} out
+ */
+export function penaltySaveOutcome(reflexes, oneOnOnes, placement, vShot, edgeDist, k, u, out) {
+  const p = k.penalty;
+  const g = k.save;
+  out.pSave = sigmoid(p.p0 + p.p1 * n(reflexes) + p.p2 * n(oneOnOnes) - p.p3 * placement);
   out.saved = u < out.pSave;
   out.kind = vShot < g.h1 ? 'HELD' : edgeDist <= g.tippedDist ? 'TIPPED' : 'PARRIED';
 }

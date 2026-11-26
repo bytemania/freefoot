@@ -101,7 +101,7 @@ test('ManagerView: read-only plan badge, PLAN_SWITCH in pending list, cancel via
   assert.match(els['#mgr-plan-badge'].textContent, /Plan A · 4-2-3-1/);
 });
 
-test('PreMatchView: 2 tabs, 10 presets, Plan A/B exclusion, Preview Plan B, GK swap guard, Auto-Pick & PT/EN', () => {
+test('PreMatchView: Plan A/B tabs, Formation/Philosophy card, shared philosophies, Preview Plan B, GK swap guard, Auto-Pick & PT/EN', () => {
   const session = new MatchdaySession({ config, configHash, homeSquad, awaySquad, storage: memStorage(), search: '?seed=22' });
   const locale = new LocaleManager({ uiStrings: config.uiStrings, initial: 'en-GB' });
   let kicked = 0;
@@ -110,24 +110,48 @@ test('PreMatchView: 2 tabs, 10 presets, Plan A/B exclusion, Preview Plan B, GK s
 
   assert.equal(els['#pm-title'].textContent, 'Matchday setup');
   assert.equal(els['#pm-lang-btn'].textContent, 'EN');
-  const cardMatches = [...els['#pm-presets'].innerHTML.matchAll(/data-preset-id="/g)];
-  assert.equal(cardMatches.length, 10);
+  assert.match(els['#pm-plan-tabs'].innerHTML, /Plan A · 4-3-3/);
+  assert.match(els['#pm-plan-tabs'].innerHTML, /Plan B · 4-4-2/);
+  assert.equal([...els['#pm-styles'].innerHTML.matchAll(/data-pm-style="/g)].length, 10);
+  assert.equal([...els['#pm-formations'].innerHTML.matchAll(/data-pm-formation="/g)].length, 9, "the engine's 11-player formations");
+  assert.doesNotMatch(els['#pm-formations'].innerHTML, /data-pm-formation="4-4-1"/);
+  assert.equal(els['#pm-formation-philosophy-title'].textContent, 'Formation/Philosophy');
+  assert.match(els['#pm-philosophy-fam-note'].textContent, /^Philosophy % is how well the squad knows/);
+  assert.match(els['#pm-formation-fam-note'].textContent, /60% formation \+ 40% philosophy/);
+  // No pre-match instruction sections: instructions are only changed in-match
+  assert.equal(els['#pm-instr-groups'], undefined, 'the view never renders instruction groups');
+  // Plan B's philosophy stays selectable for Plan A, tagged with its plan
+  assert.doesNotMatch(els['#pm-styles'].innerHTML, /disabled/);
+  assert.match(els['#pm-styles'].innerHTML, /data-pm-style="wing-play">[\s\S]*?Plan B<\/span>/);
+  assert.ok(els['#pm-reset-plan'].disabled);
 
-  // Expanding a preset reveals 60/40 breakdown
-  tap({ 'data-pm-expand': 'balanced' });
-  assert.match(els['#pm-presets'].innerHTML, /Formation \(60%\)/);
-  assert.match(els['#pm-presets'].innerHTML, /Instructions \(40%\)/);
+  // Plan A may share Plan B's philosophy
+  tap({ 'data-pm-style': session.familiarity.planB });
+  assert.equal(session.familiarity.planA, 'wing-play');
+  assert.equal(session.familiarity.planB, 'wing-play');
 
-  // Plan A !== Plan B warning
-  const currentB = session.familiarity.planB;
-  tap({ 'data-assign-a': currentB });
-  assert.ok(!els['#pm-plan-warn'].classList.contains('is-hidden'));
-  assert.equal(els['#pm-plan-warn'].textContent, 'Plan B must be a different tactic');
-
-  // Assign distinct Plan A & Plan B clears warning
-  tap({ 'data-assign-a': 'gegenpress' });
-  assert.ok(els['#pm-plan-warn'].classList.contains('is-hidden'));
+  // Picking a philosophy loads its formation
+  tap({ 'data-pm-style': 'gegenpress' });
   assert.equal(session.familiarity.planA, 'gegenpress');
+  assert.match(els['#pm-plan-tabs'].innerHTML, /Plan A · 4-2-3-1/);
+  assert.doesNotMatch(els['#pm-plan-fam'].innerHTML, /Modified/);
+
+  // Formation pick updates the plan tab label and enables Reset
+  tap({ 'data-pm-formation': '4-4-2' });
+  assert.equal(session.planFormation('A'), '4-4-2');
+  assert.match(els['#pm-plan-tabs'].innerHTML, /Plan A · 4-4-2/);
+  assert.ok(!els['#pm-reset-plan'].disabled);
+  tap({ 'data-pm-reset-plan': '1' });
+  assert.equal(session.planEdited('A'), false);
+  assert.equal(session.planFormation('A'), '4-2-3-1');
+
+  // Plan B tab edits Plan B
+  tap({ 'data-pm-plan': 'B' });
+  assert.match(els['#pm-styles'].innerHTML, /data-pm-style="gegenpress">[\s\S]*?Plan A<\/span>/);
+  tap({ 'data-pm-formation': '4-3-3' });
+  assert.equal(session.planFormation('B'), '4-3-3');
+  assert.equal(session.planEdited('A'), false);
+  assert.match(els['#pm-slots-summary'].innerHTML, /Modified/);
 
   // Switch to Squad tab and preview Plan B without mutating homePlayers
   tap({ 'data-pm-tab': 'squad' });
@@ -177,7 +201,13 @@ test('PostMatchReportView: 3 tabs, MOTM, familiarity progression, embedded Stats
       }
     }
   }
-  const report = buildMatchReport({ input, result: engine.getResult(), config });
+  const result = engine.getResult();
+  const report = buildMatchReport({ input, result, config });
+  // Positions: starters keep their kick-off slot, a substitute takes the replaced player's
+  assert.deepEqual(report.formationIds, { home: input.home.formationId, away: input.away.formationId });
+  for (const p of report.players) if (p.index % 18 < 11) assert.equal(p.slot, p.index % 18);
+  const subs = result.events.filter((ev) => ev.type === 'SUBSTITUTION');
+  for (const ev of subs) assert.equal(report.players[ev.secondaryIndices[0]].slot, report.players[ev.actorIndex].slot);
   const locale = new LocaleManager({ uiStrings: config.uiStrings, initial: 'en-GB' });
   let nextClicks = 0;
   const view = new PostMatchReportView({ locale, report, config, onNextMatch: () => nextClicks++ });
@@ -203,6 +233,11 @@ test('PostMatchReportView: 3 tabs, MOTM, familiarity progression, embedded Stats
   tap({}, '#rep-lang-btn');
   assert.equal(els['#rep-lang-btn'].textContent, 'PT');
   assert.equal(els['#rep-title'].textContent, 'Relatório Final');
+  // Ratings show the side-specific Portuguese position of the slot played (full-backs DE / DD, not the generic DL)
+  tap({ 'data-rep-tab': 'ratings' });
+  const ratings = els['#rep-panel-ratings'].innerHTML;
+  assert.match(ratings, /title="Defesa-Esquerdo">DE</);
+  assert.match(ratings, /title="Defesa-Direito">DD</);
   tap({ 'data-rep-next': '1' });
   assert.equal(nextClicks, 1);
   view.destroy();

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { passOutcome, firstTouch } from '../../src/engine/resolve/passing.js';
 import { dribbleOutcome, tackleOutcome, aerialDuel, contestOutcome } from '../../src/engine/resolve/duels.js';
-import { shotPlacement, saveOutcome } from '../../src/engine/resolve/shooting.js';
+import { shotPlacement, saveOutcome, penaltySaveOutcome } from '../../src/engine/resolve/shooting.js';
 import { xg, psxg } from '../../src/engine/xg/ShotModels.js';
 import { buildTickConfig } from '../../src/engine/TickConfig.js';
 import { config } from './helpers.js';
@@ -148,6 +148,49 @@ test('save: a faster shot, or one placed nearer a corner, never raises the save 
   monotonic(attrs, (a) => s(12, a, 12, false, 0.5, 20), 'up', 'positioning');
   monotonic(attrs, (a) => s(12, 12, a, true, 0.5, 20), 'up', 'one-on-ones');
   assert.equal(s(12, 12, 1, false, 0.5, 20), s(12, 12, 20, false, 0.5, 20)); // oneOnOnes only counts in a one-on-one
+});
+
+test('penalty: an average taker against an average keeper scores about 76%, about 18% saved, about 6% missed', () => {
+  // Expected outcome over an even grid of placement draws (both sides), using pSave directly for the save.
+  const outcome = (finishing, composure, reflexes, oneOnOnes) => {
+    const p = k.penalty;
+    const vAim = k.shot.s0 + k.shot.s1 * ((finishing - 10) / 10);
+    let n = 0;
+    let scored = 0;
+    let saved = 0;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i <= 40; i++) {
+        for (let j = 0; j <= 40; j++) {
+          n++;
+          shotPlacement(finishing, composure, 0, side * (3.66 - p.aimInset), p.aimZ, vAim, k, i / 40, j / 40, place, 0, 11, p.r0);
+          if (!place.onTarget) continue;
+          const placement = Math.min(1, Math.max(Math.abs(place.goalY) / 3.66, place.goalZ / 2.44));
+          penaltySaveOutcome(reflexes, oneOnOnes, placement, place.vShot, 1, k, 0.5, save);
+          saved += save.pSave;
+          scored += 1 - save.pSave;
+        }
+      }
+    }
+    return { scored: scored / n, saved: saved / n, missed: 1 - (scored + saved) / n };
+  };
+  // Effective attributes sit near the pivot (15) after attribute contrast.
+  const avg = outcome(15.5, 15, 15, 15);
+  assert.ok(avg.scored > 0.72 && avg.scored < 0.81, `scored ${avg.scored}`);
+  assert.ok(avg.saved > 0.13 && avg.saved < 0.23, `saved ${avg.saved}`);
+  assert.ok(avg.missed > 0.02 && avg.missed < 0.1, `missed ${avg.missed}`);
+  // A better taker scores more; a better keeper saves more
+  assert.ok(outcome(17, 17, 15, 15).scored > avg.scored);
+  assert.ok(outcome(15.5, 15, 17, 17).saved > avg.saved);
+});
+
+test('penalty save: better keepers save more, a shot nearer a corner is saved less', () => {
+  const s = (reflexes, oneOnOnes, placement) => {
+    penaltySaveOutcome(reflexes, oneOnOnes, placement, 25, 1, k, 0.5, save);
+    return save.pSave;
+  };
+  monotonic(attrs, (a) => s(a, 12, 0.7), 'up', 'reflexes');
+  monotonic(attrs, (a) => s(12, a, 0.7), 'up', 'one-on-ones');
+  monotonic(unit, (x) => s(12, 12, x), 'down', 'placement');
 });
 
 test('save kinds: slow is HELD, near the frame is TIPPED, otherwise PARRIED', () => {

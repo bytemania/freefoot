@@ -190,23 +190,28 @@ export function evaluate(state, team) {
 
   planSubstitutions(state, team, minute, rules);
 
-  // Losing late: switch formation once.
+  // Losing late: switch formation once (or switch to Plan B when the team uses tacticalPlans).
   if (minute >= rules.losingLate.minute && team.score < opponent.score && !team.aiFired.includes('LOSING_LATE')) {
     team.aiFired.push('LOSING_LATE');
-    if (team.formationId !== rules.losingLate.formationId) {
+    if (team.tacticalPlans !== null) {
+      if (team.activePlan === 'A') {
+        applyCommand(state, { issuer: 'ai', type: 'SWITCH_TACTIC_PLAN', teamIndex: team.index, payload: { plan: 'B' } }, state.commandLog);
+      }
+    } else if (team.formationId !== rules.losingLate.formationId) {
       applyCommand(state, { issuer: 'ai', type: 'SET_FORMATION', teamIndex: team.index, payload: { formationId: rules.losingLate.formationId } }, state.commandLog);
     }
   }
 
   adaptInstructions(state, team, minute, opponent, rules.instructions);
 
-  // After a red card: switch formation once per card.
+  // After a red card: switch formation once per card (when tacticalPlans is active, reduce() handles <11 shapes
+  // automatically and raw SET_FORMATION is rejected with USE_TACTIC_PLAN).
   const base = team.index * PLAYERS_PER_TEAM;
   for (let i = base; i < base + PLAYERS_PER_TEAM; i++) {
     const tag = `RED:${i}`;
     if (state.players[i].card === 2 && !team.aiFired.includes(tag)) {
       team.aiFired.push(tag);
-      if (team.formationId !== rules.redCard.formationId) {
+      if (team.tacticalPlans === null && team.formationId !== rules.redCard.formationId) {
         applyCommand(state, { issuer: 'ai', type: 'SET_FORMATION', teamIndex: team.index, payload: { formationId: rules.redCard.formationId } }, state.commandLog);
       }
     }

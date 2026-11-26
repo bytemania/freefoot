@@ -231,6 +231,10 @@ export function computeAnchors(state, team) {
   const ob = state.k.weights.offBall;
   const compact = ob !== undefined && owner >= 0 && blend === 0 && state.restart.state === 'IN_PLAY';
   const shape = state.restart.state === 'IN_PLAY' ? state.k.weights.phaseShape : undefined;
+  // Guard 3-CB-specific geometry fixes strictly to 3-CB shapes so 4-back shapes stay bit-identical.
+  let cbCount = 0;
+  for (let s = 0; s < slots.length; s++) if (slots[s].role === 'CB') cbCount++;
+  const threeBack = cbCount >= 3;
   const base = team.index * PLAYERS_PER_TEAM;
   for (let i = base; i < base + PLAYERS_PER_TEAM; i++) {
     const p = state.players[i];
@@ -260,7 +264,8 @@ export function computeAnchors(state, team) {
       if (tk.widthMul !== 1 && blend > 0 && (slot.role === 'W' || slot.role === 'FB')) ay = CENTRE_Y + (ay - CENTRE_Y) * (1 + (tk.widthMul - 1) * blend);
       const half = ay < CENTRE_Y ? -1 : 1; // which touchline this slot sits toward
       if (team.phase === PHASE.BUILD_UP) {
-        if (slot.role === 'CB') ay += half * shape.buildUpCbWiden;
+        // In a 3-CB back line, keep the central CB (near y = 0.50) central instead of pushing it sideways.
+        if (slot.role === 'CB' && (!threeBack || Math.abs(d[1] - 0.5) > 0.05)) ay += half * shape.buildUpCbWiden;
         else if (slot.role === 'FB') {
           ay += half * shape.buildUpFbWiden;
           ax += shape.buildUpFbForward;
@@ -288,8 +293,14 @@ export function computeAnchors(state, team) {
     p.linePos = ay; // own-frame y, for the line spacing pass below
   }
   if (compact && ob.lineMinGap !== undefined) {
-    spaceLine(state, team, slots, dir, ob.lineMinGap, (r) => r === 'CB' || r === 'FB');
-    spaceLine(state, team, slots, dir, ob.lineMinGap, (r) => r === 'MF');
+    if (threeBack) {
+      // In 3-CB shapes, separate deep defenders from higher wing-backs (defend[0] >= 0.32) so wing-backs space with midfield.
+      spaceLine(state, team, slots, dir, ob.lineMinGap, (s) => s.role === 'CB' || (s.role === 'FB' && s.defend[0] < 0.32));
+      spaceLine(state, team, slots, dir, ob.lineMinGap, (s) => s.role === 'MF' || (s.role === 'FB' && s.defend[0] >= 0.32));
+    } else {
+      spaceLine(state, team, slots, dir, ob.lineMinGap, (s) => s.role === 'CB' || s.role === 'FB');
+      spaceLine(state, team, slots, dir, ob.lineMinGap, (s) => s.role === 'MF');
+    }
   }
 }
 
@@ -304,14 +315,14 @@ const lineScratch = /** @type {number[]} */ ([]);
  * @param {any[]} slots
  * @param {number} dir
  * @param {number} gap
- * @param {(role: string) => boolean} inLine
+ * @param {(slot: any) => boolean} inLine
  */
 function spaceLine(state, team, slots, dir, gap, inLine) {
   lineScratch.length = 0;
   const base = team.index * PLAYERS_PER_TEAM;
   for (let i = base; i < base + PLAYERS_PER_TEAM; i++) {
     const p = state.players[i];
-    if (p.onPitch === 1 && p.slot >= 0 && inLine(slots[p.slot].role)) lineScratch.push(i);
+    if (p.onPitch === 1 && p.slot >= 0 && inLine(slots[p.slot])) lineScratch.push(i);
   }
   const n = lineScratch.length;
   if (n < 2) return;

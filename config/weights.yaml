@@ -171,6 +171,21 @@ save:
   h1: {value: 18, initial: true}
   tippedDist: {value: 0.6, initial: false}
 
+# Penalty kicks (decisions/Actions.js launchShot with penalty: true). A penalty has its own placement and
+# save model: the open-play one (aim at the top corner, error radius r0 at the spot) scores about 8%.
+# The taker picks a side and aims `aimInset` m inside the post at height `aimZ`; the error radius is
+# r0 (1 - 0.5 n(finishing)) (1 - 0.3 n(composure)) (1 - morale steadiness), with no pressure or distance term.
+# pSave = sigmoid(p0 + p1 n(reflexes) + p2 n(oneOnOnes) - p3 placement), placement 0 (central) to 1 (corner).
+# Targets: about 76% scored (config/xg.yaml penaltyXg), 18% saved, 6% missed.
+penalty:
+  aimInset: {value: 0.95, initial: false}
+  aimZ: {value: 0.6, initial: false}
+  r0: {value: 1.75, initial: false}
+  p0: {value: -1.3, initial: false}
+  p1: {value: 0.8, initial: false}
+  p2: {value: 0.8, initial: false}
+  p3: {value: 1.5, initial: false}
+
 keeper:
   looseGoalSpeed: {value: 14, initial: false}  # m/s, a non-shot ball slower than this is gathered by the keeper
   q0: {value: 0, initial: true}

@@ -61,6 +61,7 @@ presets:
     formationId: 4-4-2
     instructions:
       attackFocus: wings
+      attackTransition: counter
     defaultInstrFam: 60
 
   - id: fluid-counter

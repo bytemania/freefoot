@@ -4,6 +4,7 @@ import { config } from '../../generated/config.js';
 import { LocaleManager } from '../../src/i18n/Locale.js';
 import { StatsView, STATS_ROWS, matchMinuteLabel } from '../../src/ui/views/StatsView.js';
 import { fakeRoot } from './fakedom.js';
+import { periodKey } from '../../src/shared/matchMinute.js';
 
 /** @param {Record<string, number>} over */
 function side(over = {}) {
@@ -64,6 +65,27 @@ test('StatsView: live updates while visible change the numbers and the minute he
   view.update(frame(47 * 60, 1, { passes: 40 }));
   assert.equal(minute.textContent, "45+3' · H1");
   view.update(frame(91 * 60 + 10, 2, { passes: 90 }));
+  assert.equal(minute.textContent, "90+2' · H2");
+  view.destroy();
+});
+
+test('periodKey: Portuguese period labels PT1 / PT2 / EX1 / EX2 / PEN; English H1 / H2 / ET1 / ET2 / PEN', () => {
+  const pt = new LocaleManager({ uiStrings: config.uiStrings, initial: 'pt-PT' });
+  const en = new LocaleManager({ uiStrings: config.uiStrings, initial: 'en-GB' });
+  assert.deepEqual([1, 2, 3, 4, 5].map((p) => pt.t(periodKey(p))), ['PT1', 'PT2', 'EX1', 'EX2', 'PEN']);
+  assert.deepEqual([1, 2, 3, 4, 5].map((p) => en.t(periodKey(p))), ['H1', 'H2', 'ET1', 'ET2', 'PEN']);
+  assert.equal(pt.t('stats.halfTime'), 'INT');
+});
+
+test('StatsView: the minute header uses the locale period label', () => {
+  const { view, locale, minute } = mounted('pt-PT');
+  view.setVisible(true);
+  view.update(frame(5 * 60, 1));
+  assert.equal(minute.textContent, "6' · PT1");
+  view.update(frame(91 * 60 + 10, 2));
+  assert.equal(minute.textContent, "90+2' · PT2");
+  locale.setLocale('en-GB');
+  view.update(frame(91 * 60 + 10, 2, { passes: 1 }));
   assert.equal(minute.textContent, "90+2' · H2");
   view.destroy();
 });

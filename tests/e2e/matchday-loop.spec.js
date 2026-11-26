@@ -16,13 +16,22 @@ test('Matchday Loop Phase 1: Pre-Match -> Live Match (Plan A/B + HUD + Manager +
   await page.click('#pm-lang-btn');
   await expect(page.locator('#pm-lang-btn')).toHaveText('EN');
   await expect(page.locator('#pm-title')).toHaveText('Matchday setup');
-  await expect(page.locator('#pm-presets .pm-preset-card')).toHaveCount(10);
+  await expect(page.locator('#pm-styles .pm-style')).toHaveCount(10);
+  await expect(page.locator('#pm-formations .pm-formation')).toHaveCount(9);
 
-  // Pick Gegenpress as Plan A and Low Block as Plan B
-  await page.click('[data-assign-a="gegenpress"]');
-  await page.click('[data-assign-b="low-block"]');
+  // Pick Gegenpress as Plan A and Low Block as Plan B (via the Plan B tab's style row)
+  await page.click('[data-pm-style="gegenpress"]');
+  await expect(page.locator('[data-pm-plan="A"]')).toHaveText(/Plan A · 4-2-3-1/);
+  await page.click('[data-pm-plan="B"]');
+  await page.click('[data-pm-style="low-block"]');
   await expect(page.locator('#pm-slots-summary')).toContainText('Gegenpress');
   await expect(page.locator('#pm-slots-summary')).toContainText('Low Block');
+
+  // No pre-match instruction sections; Plan A may share Plan B's philosophy (tagged, not disabled)
+  await expect(page.locator('[data-pm-instr]')).toHaveCount(0);
+  await page.click('[data-pm-plan="A"]');
+  await expect(page.locator('[data-pm-style="low-block"]')).toBeEnabled();
+  await expect(page.locator('[data-pm-style="low-block"]')).toContainText('Plan B');
 
   // Switch to Squad tab, preview Plan B, run Auto-Pick Best XI, then Kick Off
   await page.click('[data-pm-tab="squad"]');
@@ -34,7 +43,7 @@ test('Matchday Loop Phase 1: Pre-Match -> Live Match (Plan A/B + HUD + Manager +
   await page.click('#pm-autopick');
   await page.click('#pm-kickoff');
 
-  // 2. Match route mounted with tacticalPlans active
+  // 2. Match route mounted with tacticalPlans active and Plan A's trained instructions from tick 0
   await expect(page.locator('#sb-score')).toHaveText('0 - 0');
   await expect(page.locator('.pitch-canvas')).toBeVisible();
   await expect.poll(() => page.evaluate(() => typeof (/** @type {any} */ (globalThis).__freefootDev))).toBe('object');
@@ -42,6 +51,7 @@ test('Matchday Loop Phase 1: Pre-Match -> Live Match (Plan A/B + HUD + Manager +
   const initialTac = await dev('tacticalState', 0);
   expect(initialTac.activePlan).toBe('A');
   expect(initialTac.formationId).toBe('4-2-3-1');
+  expect(initialTac.familiarity.modified).toBe(false);
 
   // Advance briefly into open play, then pause
   await page.click('#ctrl-play');
@@ -49,16 +59,15 @@ test('Matchday Loop Phase 1: Pre-Match -> Live Match (Plan A/B + HUD + Manager +
   await page.click('#ctrl-play');
   await expect(page.locator('#ctrl-play')).toHaveText('>');
 
-  // 3. Tactics drawer: Plan A/B pills, live familiarity preview, queue & cancel via HUD pill
+  // 3. Tactics drawer: Plan A/B pills, in-match instruction change previews familiarity, queue & cancel via HUD pill
   await page.click('#ctrl-tactics');
   await expect(page.locator('#tac-drawer')).toHaveClass(/is-open/);
   await expect(page.locator('#tac-plan-bar .tac-plan-pill')).toHaveCount(2);
 
-  // Inspect manual tweak familiarity preview + Reset to plan
+  // Changing an instruction in-match previews the familiarity cost
   await page.click('[data-instr="tempo"][data-opt="slow"]');
   await expect(page.locator('#tac-fam-preview')).not.toHaveClass(/is-hidden/);
   await expect(page.locator('#tac-fam-preview')).toContainText('Familiarity:');
-  await page.click('#tac-reset');
 
   // Stage Plan B switch and confirm
   await page.click('[data-plan="B"]');
@@ -124,7 +133,8 @@ test('Matchday Loop Phase 1: Pre-Match -> Live Match (Plan A/B + HUD + Manager +
   await expect(page.locator('#pm-title')).toHaveText('Matchday setup');
   await expect(page.locator('#pm-slots-summary')).toContainText('Gegenpress');
   await expect(page.locator('#pm-slots-summary')).toContainText('Low Block');
-  const gegenText = (await page.locator('[data-preset-id="gegenpress"] .pm-fam-summary').textContent()) ?? '';
+  // Gegenpress's style chip shows its instruction familiarity, up from the 50% first-launch default
+  const gegenText = (await page.locator('[data-pm-style="gegenpress"] .pm-style-fam').textContent()) ?? '';
   const matchPct = gegenText.match(/(\d+)%/);
   expect(matchPct).toBeTruthy();
   expect(Number(matchPct?.[1])).toBeGreaterThan(50);

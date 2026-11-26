@@ -6,7 +6,7 @@
 import { View } from './View.js';
 import { StatsView } from './StatsView.js';
 import { ratingClass } from './ManagerView.js';
-import { positionLabel, roleCode } from '../positions.js';
+import { positionCode, positionLabel, roleCode } from '../positions.js';
 
 const PARTIAL = `
 <div class="matchday-shell rep-shell">
@@ -49,14 +49,18 @@ export class PostMatchReportView extends View {
    *   report: import('../../runtime/matchday/MatchReport.js').MatchReport,
    *   config: any,
    *   onNextMatch: () => void,
+   *   careerSummary?: import('../../runtime/career/CareerSession.js').RoundCommitSummary | null,
+   *   userClubId?: string | null,
    * }} opts
    */
-  constructor({ locale, report, config, onNextMatch }) {
+  constructor({ locale, report, config, onNextMatch, careerSummary = null, userClubId = null }) {
     super(PARTIAL);
     this.locale = locale;
     this.report = report;
     this.config = config;
     this.onNextMatch = onNextMatch;
+    this.careerSummary = careerSummary;
+    this.userClubId = userClubId;
     /** @type {'summary' | 'events' | 'ratings'} */
     this.tab = 'summary';
     this.statsView = new StatsView({ locale });
@@ -134,7 +138,7 @@ export class PostMatchReportView extends View {
     }
     const cls = `rep-ev-row${ev.overturned ? ' is-overturned' : ''}`;
     return `<div class="${cls}">
-      <span class="rep-ev-min">${esc(ev.minute)}</span>
+      <span class="rep-ev-min">${esc(ev.minute === 'HT' ? t('stats.halfTime') : ev.minute)}</span>
       <span class="rep-ev-badge is-${ev.type.toLowerCase()}">${esc(badge)}</span>
       <span class="rep-ev-detail">${esc(detail)}</span>
     </div>`;
@@ -232,6 +236,33 @@ export class PostMatchReportView extends View {
           </div>`
         : '';
 
+      let careerHtml = '';
+      if (this.careerSummary) {
+        const cs = this.careerSummary;
+        const clubs = this.config?.career?.league?.clubs ?? [];
+        const clubName = (/** @type {string} */ id) => clubs.find((/** @type {any} */ c) => c.id === id)?.name ?? id;
+        const userRow = this.userClubId ? cs.standingsAfter.find((row) => row.clubId === this.userClubId) : null;
+        const posLine = userRow
+          ? `<div class="rep-career-pos">${esc(this.locale.t('career.tablePosition', { pos: userRow.position, pts: userRow.points }))}</div>`
+          : '';
+        const fixRows = cs.roundFixtures
+          .map((f) => {
+            const isUser = this.userClubId !== null && (f.homeClubId === this.userClubId || f.awayClubId === this.userClubId);
+            const score = f.result ? `${f.result.homeScore} - ${f.result.awayScore}` : '—';
+            return `<div class="sea-fix-row${isUser ? ' is-user-club' : ''}">
+              <span class="sea-fix-home">${esc(clubName(f.homeClubId))}</span>
+              <strong class="sea-fix-score">${esc(score)}</strong>
+              <span class="sea-fix-away">${esc(clubName(f.awayClubId))}</span>
+            </div>`;
+          })
+          .join('');
+        careerHtml = `<div class="rep-card" id="rep-round-results">
+          <strong class="rep-card-title">${esc(this.locale.t('career.roundResults', { round: cs.round }))}</strong>
+          ${posLine}
+          <div class="sea-fix-list">${fixRows}</div>
+        </div>`;
+      }
+
       sumPanel.innerHTML = `
         <div class="rep-card rep-score-card">
           <div class="rep-score-row">
@@ -246,6 +277,7 @@ export class PostMatchReportView extends View {
         </div>
         ${motmHtml}
         ${famHtml}
+        ${careerHtml}
       `;
     }
 
@@ -269,7 +301,10 @@ export class PostMatchReportView extends View {
           .filter((p) => p.teamIndex === teamIndex)
           .sort((a, b) => Number(b.minutes > 0) - Number(a.minutes > 0) || b.rating - a.rating || a.index - b.index)
           .map((p) => {
-            const pos = positionLabel(roleCode(p.role), this.locale);
+            // The position played (its kick-off formation slot); an unused substitute shows their squad role
+            const formId = teamIndex === 0 ? r.formationIds?.home : r.formationIds?.away;
+            const slotDef = p.slot >= 0 && formId ? this.config?.tactics?.formations?.[formId]?.slots?.[p.slot] : null;
+            const pos = positionLabel(slotDef ? positionCode(slotDef) : roleCode(p.role), this.locale);
             const fitPct = Math.max(0, Math.min(100, Math.round(p.fitness * 100)));
             const cardHtml =
               p.card === 2
@@ -312,9 +347,9 @@ export class PostMatchReportView extends View {
 
     // Footer
     const nextNote = this.root.querySelector('#rep-next-note');
-    if (nextNote) nextNote.textContent = t('matchReport.nextMatchNote');
+    if (nextNote) nextNote.textContent = t(this.careerSummary ? 'career.careerCarryoverNote' : 'matchReport.nextMatchNote');
     const nextBtn = this.root.querySelector('#rep-next');
-    if (nextBtn) nextBtn.textContent = t('matchReport.nextMatch');
+    if (nextBtn) nextBtn.textContent = t(this.careerSummary ? 'career.backToSeason' : 'matchReport.nextMatch');
   }
 
   destroy() {

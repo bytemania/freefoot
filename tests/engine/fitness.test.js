@@ -83,3 +83,35 @@ test('age is part of MatchInput: optional (25 by default), an integer 15-50, and
     assert.deepEqual(generateSquad(/** @type {any} */ (side), 77, config).players.map((p) => p.age), ages, 'deterministic');
   }
 });
+
+test('starting fitness is optional on InputPlayer (0.1-1.0, default 1), initializes MatchState, and replays identically', () => {
+  const base = sampleInput(9);
+  assert.deepEqual(validateMatchInput(base, config), []);
+  const eBase = MatchEngine.create(base, config);
+  assert.equal(eBase.state.players[5].fitness, 1);
+
+  // Validation rejects out-of-range / non-finite values
+  for (const badVal of [0, 0.05, 1.05, Number.NaN, '0.8']) {
+    const bad = sampleInput(9);
+    /** @type {any} */ (bad.home.players[5]).fitness = badVal;
+    assert.ok(validateMatchInput(bad, config).some((e) => e.includes('players[5].fitness')), `reject ${String(badVal)}`);
+  }
+
+  // Valid starting fitness (e.g., 0.68 carryover) initializes state, survives serialize/restore and replay
+  const tired = sampleInput(9);
+  tired.home.players[5].fitness = 0.68;
+  assert.deepEqual(validateMatchInput(tired, config), []);
+  const e1 = MatchEngine.create(tired, config);
+  assert.equal(e1.state.players[5].fitness, 0.68);
+  e1.step(600);
+  const snap = JSON.parse(JSON.stringify(e1.serialize()));
+  e1.step(600);
+
+  const e2 = MatchEngine.fromState(snap, tired, config);
+  e2.step(600);
+  assert.equal(e2.state.hash(), e1.state.hash());
+
+  const replayed = MatchEngine.replay(tired, config, e1.getCommandLog(), e1.state.tick);
+  assert.equal(replayed.engine.state.hash(), e1.state.hash());
+  assert.ok(e1.state.players[5].fitness < eBase.state.players[5].fitness);
+});

@@ -117,7 +117,7 @@ teams share one frozen `IDENTITY` object.
 | :-- | :-- | :-- |
 | Tempo | `Actions.giveBall` (settle time), `decideCarrier` (hold score), `noise()`, `passScore`, `Fitness` | `settleMul`, `holdAdd`, `noiseMul`, `progressMul`, `throughPassAdd`, `drainMul` |
 | Directness | `passScore` | `progressMul`, `shortPassAdd`, `longPassAdd`, `throughPassAdd` |
-| Attacking corridor | `passScore` (target more than 20 m from the centre line: wide; within 12 m: central), `computeAnchors` (in-possession width of wingers and full-backs) | `widePassBias`, `centerPassBias`, `widthMul` |
+| Attacking corridor | `passScore` (target more than 20 m from the centre line: wide; within 12 m: central), `computeAnchors` (in-possession width of wingers and full-backs, attacking transition push) | `widePassBias`, `centerPassBias`, `widthMul`, `transitionPushAdd` |
 | Attacking transition | `Phase.updatePhases` (length of `TRANSITION_ATT`), `computeAnchors` (forward push), `passScore` | `transitionAttMul`, `transitionPushAdd`, `transitionMfPushAdd`, `transitionProgressMul` |
 | Time-wasting | `RestartMachine.startRestart` (own throw-ins, goal kicks and free kicks while leading) | `wasteFromMinute`, `wasteHoldMul`, `wasteCardP`, `wasteAddedShare` |
 | Defensive line | `computeAnchors` (out-of-possession base depth of the back and midfield lines), the opponent's `passScore` | `lineBackM`, `lineMidM`, `invitesThroughAdd` |
@@ -147,17 +147,17 @@ minus default side; `opp*` metrics are what the opponent does).
 
 | Option | Knobs | Upside | Downside |
 | :-- | :-- | :-- | :-- |
-| Tempo: Slow | `settleMul 1.3, holdAdd 0.1, progressMul 0.95, noiseMul 0.95, drainMul 0.96` | interceptionsSuffered down | shots down |
-| Tempo: Fast | `settleMul 0.85, holdAdd -0.1, progressMul 1.15, throughPassAdd 0.03, noiseMul 1.05, drainMul 1.04` | progressivePasses up | interceptionsSuffered up |
+| Tempo: Slow | `settleMul 1.26, holdAdd 0.09, progressMul 0.95, noiseMul 0.91, drainMul 0.95` | interceptionsSuffered down | shots down |
+| Tempo: Fast | `settleMul 0.9, holdAdd -0.06, progressMul 1.12, throughPassAdd 0.04, noiseMul 1.08, drainMul 1.04` | progressivePasses up | interceptionsSuffered up |
 | Passing: Short | `progressMul 0.93, shortPassAdd 0.045, longPassAdd -0.08, throughPassAdd -0.04` | passCompletion up | progressivePasses down |
 | Passing: Direct | `progressMul 1.15, shortPassAdd -0.04, longPassAdd 0.1, throughPassAdd 0.08` | progressivePasses up | interceptionsSuffered up |
-| Attacking corridor: Wings | `widePassBias 0.08, widthMul 1.08` | widePassShare up | centralPassShare down |
-| Attacking corridor: Centre | `centerPassBias 0.035, throughPassAdd 0.1, widthMul 0.96` | centralPassShare up | interceptionsSuffered up |
+| Attacking corridor: Wings | `widePassBias 0.05, widthMul 1.04, transitionPushAdd 2` | widePassShare up | centralPassShare down |
+| Attacking corridor: Centre | `centerPassBias 0.04, throughPassAdd 0.09, widthMul 0.97` | centralPassShare up | interceptionsSuffered up |
 | Attacking transition: Hold shape | `transitionAttMul 0.7, transitionPushAdd -2, transitionMfPushAdd -3, transitionProgressMul 0.9` | passCompletion up | progressivePasses down |
 | Attacking transition: Counter | `transitionAttMul 1.5, transitionPushAdd 4, transitionMfPushAdd 4, transitionProgressMul 1.3` | progressivePasses up | passCompletion down |
 | Time-wasting: Sometimes | `wasteFromMinute 75, wasteHoldMul 3, wasteCardP 0.25, wasteAddedShare 0.6` | deadBallLeading up | yellowCards up |
 | Time-wasting: Always | `wasteFromMinute 0, wasteHoldMul 2.5, wasteCardP 0.15, wasteAddedShare 0.6` | deadBallLeading up | yellowCards up |
-| Defensive line: Low | `lineBackM -1.75, lineMidM -0.75, invitesThroughAdd -0.15` | oppThroughCompleted down | oppShots up |
+| Defensive line: Low | `lineBackM -1.78, lineMidM -1.7, invitesThroughAdd -0.08` | oppThroughCompleted down | oppShots up |
 | Defensive line: High | `lineBackM 2.5, lineMidM 1.5, invitesThroughAdd 0.2, drainMul 1.03` | offsidesWon up | oppThroughCompleted up |
 | Marking: Man-to-man | `markZoneMul 1.4, markFromSelf 1, markStick 1, markGapMul 0.8, screenMul 0, dribbledLogit 0.25, drainMul 1.08` | oppThroughCompleted down | oppDribblesWon up |
 | Defensive transition: Regroup | `cpTicksMul 0, transitionDropM 4, drainMul 0.95` | fitness up | progressivePasses down |

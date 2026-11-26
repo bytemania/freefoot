@@ -2,13 +2,13 @@
  * Match statistics comparison bars view (design §15, item 67).
  *
  * Live during the match: a header with the current match minute and half
- * (`34' · H1`, `45+2' · H1` in added time) above localized comparison bars.
+ * (`34' · H1`, `45+2' · H1` in added time; pt-PT `PT1`) above localized comparison bars.
  * It only touches the DOM while visible (the stats drawer is open) and when
  * the minute, the locale or a displayed value changed; becoming visible
  * renders the latest frame straight away.
  */
 import { View } from './View.js';
-import { matchMinuteLabel } from '../../shared/matchMinute.js';
+import { matchMinuteLabel, periodKey } from '../../shared/matchMinute.js';
 
 export { matchMinuteLabel };
 
@@ -81,7 +81,7 @@ export class StatsView extends View {
 
     const t = (/** @type {string} */ k) => this.locale.t(k);
     const minuteEl = this.root.querySelector('.stats-minute');
-    if (minuteEl) minuteEl.textContent = minute ? this.locale.t('stats.header', { minute, half: frame.half }) : '';
+    if (minuteEl) minuteEl.textContent = minute ? this.locale.t('stats.header', { minute, period: t(periodKey(frame.half)) }) : '';
     const rowsEl = this.root.querySelector('.stats-rows');
     if (!rowsEl) return;
     rowsEl.innerHTML = STATS_ROWS.map((r, i) => {
