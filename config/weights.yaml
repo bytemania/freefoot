@@ -19,19 +19,21 @@ decision:
   w:
     pass:
       laneSafety: {value: 1.05, initial: false}
-      progress: {value: 0.90, initial: false}
+      progress: {value: 0.6, initial: false}
       receiverFree: {value: 0.55, initial: false}
       # Kinematic interception (Perception.passInterceptMargin): + tti x sigmoid(margin / marginScale), margin being the
       # seconds by which the ball beats the fastest opponent to the target or the lane; + xt x the gain in static
       # expected threat (xT.js) from the passer to the target (lead point for a ball in behind).
       tti: {value: 0.25, initial: false}
-      xt: {value: 1, initial: false}
+      xt: {value: 0.4, initial: false}
+      # Distance cost per 30 m of pass (CarrierDecision.js passScore): players prefer the short, safe option.
+      distance: {value: 0.35, initial: false}
     dribble:
       space: {value: 0.3, initial: false}
       skill: {value: 0.45, initial: false}
     shot:
       xg: {value: 0.75, initial: false}
-      bias: {value: -0.15, initial: false}
+      bias: {value: -0.35, initial: false}
       # Shot propensity by location (CarrierDecision.js shotUtility): inside the
       # opponent's box +box x xG (good chances are taken decisively, tight angles
       # are not), +clearLane with an empty shooting cone, +oneOnOne with no
@@ -54,13 +56,13 @@ decision:
   n1: {value: 0.5, initial: true}
   visionMin: {value: 12, initial: true}
   minPassDist: {value: 5, initial: true}
-  maxPassDist: {value: 60, initial: true}
+  maxPassDist: {value: 40, initial: true}
   shotMaxDist: {value: 30, initial: false}
   dribbleStep: {value: 8, initial: true}
   offsidePenalty: {value: 3.5, initial: false}
   settleTicks: {value: 90, initial: false}
   settlePressureTicks: {value: 24, initial: false}
-  clearanceScore: {value: 1.2, initial: true}
+  clearanceScore: {value: 0.4, initial: true}
   clearancePressure: {value: 0.5, initial: true}
   clearanceZone: {value: 25, initial: true}
   # Game state: shot-bias shift for the leading / trailing side, scaled by time played.
@@ -119,21 +121,21 @@ tackle:
   bookedAttempt: {value: 0.7, initial: false}  # tackle attempt multiplier for a booked player
   bookedFoul: {value: -1.0, initial: false}  # foul logit offset for a booked player
   boxAttempt: {value: 0.6, initial: false}  # tackle attempt multiplier inside own box
-  boxFoul: {value: -2.0, initial: false}  # foul logit offset inside own box
+  boxFoul: {value: -1.2, initial: false}  # foul logit offset inside own box
   looseP: {value: 0.25, initial: false}  # a won tackle pokes the ball loose
-  k0: {value: -0.2, initial: false}
+  k0: {value: 0.4, initial: false}
   k1: {value: 1.8, initial: false}
   k2: {value: 1.2, initial: false}
   k3: {value: 1.6, initial: false}
   k4: {value: 1.2, initial: false}
-  f0: {value: -2.85, initial: false}
+  f0: {value: -1.2, initial: false}
   f1: {value: 1, initial: true}
   f2: {value: 1.3, initial: false}
   f3: {value: 1, initial: true}
   f4: {value: 1, initial: true}
   f5: {value: 1, initial: true}
   range: {value: 1.4, initial: true}
-  attemptP: {value: 0.055, initial: false}
+  attemptP: {value: 0.012, initial: false}
   aggressionGain: {value: 0.4, initial: true}
 
 aerial:
@@ -226,6 +228,15 @@ contest:
   bodyKeep: {value: 0.45, initial: false}
   bodyScatter: {value: 0.9, initial: false}
   shotBodyP: {value: 0.72, initial: false}
+  # Contested reception (resolve/contacts.js contestReception): the nearest outfield opponent within receiveRadius m
+  # of an arriving pass challenges for it (0 = off): sigmoid(receiveC0 + receiveC1 (positioning - receiver firstTouch)
+  # + receiveGoalSide when goal-side). Won in the defender's own box it is cleared, elsewhere intercepted.
+  receiveRadius: {value: 2.5, initial: false}
+  receiveC0: {value: -0.2, initial: false}
+  receiveC1: {value: 1, initial: false}
+  receiveGoalSide: {value: 0.8, initial: false}
+  receiveBehindP: {value: 0.45, initial: false}  # share of receptions won in the own box that go behind for a corner
+  receiveZone: {value: 28, initial: false}  # m from the defender's own goal within which receptions are contested (0 = anywhere)
 
 movement:
   v0: {value: 5.5, initial: true}
@@ -320,15 +331,15 @@ support:
   points: {value: 8, initial: true}
   cadenceTicks: {value: 10, initial: false}
   spotRadiusMin: {value: 9, initial: false}
-  spotRadiusMax: {value: 18, initial: false}
-  optPassDist: {value: 14, initial: false}
+  spotRadiusMax: {value: 14, initial: false}
+  optPassDist: {value: 11, initial: false}
   wLane: {value: 1.0, initial: false}
   wDist: {value: 0.5, initial: false}
   wSpace: {value: 0.5, initial: false}
   wXt: {value: 8, initial: false}
   hysteresis: {value: 0.15, initial: false}
   hysteresisM: {value: 2, initial: false}
-  maxAssignDist: {value: 7.5, initial: false}
+  maxAssignDist: {value: 15, initial: false}
 
 # Phase-aware off-ball movement (OffBallDecision.js, Formation.js computeAnchors).
 # In possession, once the carrier is past overlapAlong (the final third): the
@@ -350,7 +361,7 @@ phaseShape:
 clearance:
   pressureGain: {value: 1.0, initial: false}      # score added per unit of pressure above decision.clearancePressure
   sideZone: {value: 14, initial: false}           # m from a touchline inside which a clearance is angled into touch
-  sideBonus: {value: 0.4, initial: false}         # score bonus for clearing when pinned this close to the touchline
+  sideBonus: {value: 0.8, initial: false}         # score bonus for clearing when pinned this close to the touchline
   zoneWide: {value: 33, initial: false}           # own-frame x below which a pinned-to-touchline carrier may clear
   touchBias: {value: 0.3, initial: false}         # share of clearances from the side zone aimed beyond the touchline
   touchMargin: {value: 3, initial: false}         # m beyond the touchline the aim point sits

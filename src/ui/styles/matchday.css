@@ -969,3 +969,17 @@
   font-size: 11px;
   text-align: center;
 }
+
+/* Post-Match tactical maps (passing network / defensive hulls) */
+.tm-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tm-seg { display: flex; flex: 1 1 140px; }
+.tm-seg .md-tab { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-bottom: 4px; }
+.tm-note { font-size: 11px; margin: 4px 0; }
+.tm-pitch { display: block; width: 100%; height: auto; max-height: 60vh; margin: 6px 0; }
+.tm-grass { fill: #1f5130; }
+.tm-line { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.3; }
+.tm-edge { stroke: rgba(255, 255, 255, 0.75); stroke-linecap: round; }
+.tm-node circle { fill: #e2e8f0; stroke: #0f172a; stroke-width: 0.4; }
+.tm-node text, .tm-hull-mean text { font-size: 2.2px; font-weight: 700; text-anchor: middle; fill: #0f172a; }
+.tm-hull { fill-opacity: 0.22; stroke-width: 0.4; }

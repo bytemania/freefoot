@@ -463,7 +463,10 @@ test('stamina cliff stress (Unfamiliar 20% gegenpress) and red-card Plan B remap
   finishCleanly(eng, 200);
   assertEventsAndInvariants(eng);
   assert.equal(eng.state.teams[0].activePlan, 'B');
-  assert.equal(eng.state.teams[0].formationId, config.tactics.emergencyShape.ten, '10-man Plan B uses emergencyShape');
+  // The seeded match may already have sent someone off before the simulated red: expect the shape for the men left.
+  const onPitch = eng.state.players.filter((p) => p.team === 0 && p.onPitch === 1).length;
+  const shape = onPitch === 10 ? config.tactics.emergencyShape.ten : config.tactics.emergencyShape.nine;
+  assert.equal(eng.state.teams[0].formationId, shape, `${onPitch}-man Plan B uses emergencyShape`);
   assert.equal(eng.state.teams[0].reduced, true);
   assert.ok(eng.state.teams[0].familiarityKnobs !== null, 'reduced Plan B keeps its base familiarity penalty');
 });

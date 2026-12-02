@@ -291,7 +291,8 @@ export function passScore(state, p, r, line) {
   // Directness and the attacking transition weigh progress and the kind of pass (all exact no-ops by default).
   const tk = state.teams[team].knobs;
   const progressW = d.w.pass.progress * tk.progressMul * (state.teams[team].phase === PHASE.TRANSITION_ATT ? tk.transitionProgressMul : 1);
-  let score = d.w.pass.laneSafety * ls + progressW * progress + d.w.pass.receiverFree * (1 - rp);
+  // A longer ball is a harder, riskier one: `distance` per 30 m pulls the choice toward the short option.
+  let score = d.w.pass.laneSafety * ls + progressW * progress + d.w.pass.receiverFree * (1 - rp) - (d.w.pass.distance ?? 0) * (dist / 30);
   // A ball in behind is more (or less) inviting against the opponent's defensive line (`invitesThroughAdd`).
   score += passKind === 'SHORT' ? tk.shortPassAdd : passKind === 'THROUGH' ? tk.throughPassAdd + state.teams[1 - team].knobs.invitesThroughAdd : tk.longPassAdd;
   // Where the ball is meant to go: the receiver's feet, or ahead of a runner / a ball in behind (as `launchPass` leads a THROUGH ball).

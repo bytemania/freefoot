@@ -369,6 +369,16 @@ matchReport:
   colInjury: "Lesão"
   nextMatchNote: "O plantel recupera no próximo jogo; as táticas e a familiaridade mantêm-se."
   nextMatch: "Próximo Jogo"
+  tabMaps: "Mapas táticos"
+  passingNetwork: "Rede de passes"
+  defensiveHulls: "Zonas defensivas"
+  centrality: "Centralidade"
+  passRate: "Passes certos"
+  networkNote: "Nós nas posições médias de passe/receção; linhas para pares com {n}+ passes."
+  hullsNote: "Onde cada jogador de campo recuperou a bola (recuperações centrais, sem valores atípicos)."
+  attackRight: "A atacar da esquerda para a direita."
+  mapsEmpty: "Dados insuficientes para este mapa."
+  mapsUnavailable: "Mapas táticos indisponíveis para este jogo."
 # Modo Carreira Fase 2A (docs/designs/career_mode_phase2.md).
 career:
   entryBtn: "Modo Carreira"

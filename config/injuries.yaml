@@ -2,7 +2,7 @@
 # Per contact (TACKLE, FOUL, AERIAL_DUEL, BLOCK):
 #   pInj = i0 * (1 + i1 * (1 - fitness)) * (1 + i2 * n(opponent.aggression))
 perContact:
-  i0: {value: 0.0037, initial: false}
+  i0: {value: 0.0085, initial: false}  # raised from 0.0037 when tackles fell to realistic counts (fewer contacts)
   i1: {value: 1.5, initial: true}
   i2: {value: 0.5, initial: true}
 

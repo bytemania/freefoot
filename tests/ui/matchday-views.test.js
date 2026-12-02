@@ -12,7 +12,7 @@ import { MatchdaySession } from '../../src/runtime/matchday/MatchdaySession.js';
 import { buildMatchReport } from '../../src/runtime/matchday/MatchReport.js';
 import { ManagerView } from '../../src/ui/views/ManagerView.js';
 import { PreMatchView } from '../../src/ui/views/PreMatchView.js';
-import { PostMatchReportView } from '../../src/ui/views/PostMatchReportView.js';
+import { PostMatchReportView, renderTacticalMapSvg } from '../../src/ui/views/PostMatchReportView.js';
 import { evaluatePresetVariant, formatPresetsReport, presetVariants } from '../../src/calibration/instructions.js';
 import { fakeElement } from './fakedom.js';
 
@@ -238,6 +238,25 @@ test('PostMatchReportView: 3 tabs, MOTM, familiarity progression, embedded Stats
   const ratings = els['#rep-panel-ratings'].innerHTML;
   assert.match(ratings, /title="Defesa-Esquerdo">DE</);
   assert.match(ratings, /title="Defesa-Direito">DD</);
+
+  // Tactical maps tab: passing network by default, Home / Away and Network / Hulls toggles
+  tap({ 'data-rep-tab': 'maps' });
+  assert.ok(!els['#rep-panel-maps'].classList.contains('is-hidden'));
+  assert.ok(els['#rep-panel-ratings'].classList.contains('is-hidden'));
+  let maps = els['#rep-panel-maps'].innerHTML;
+  assert.match(maps, /Rede de passes/);
+  assert.match(maps, /Centralidade <strong>\d+%<\/strong>/);
+  assert.match(maps, /<svg class="tm-pitch"/);
+  assert.match(maps, /data-node="\d"/, 'home nodes (indices 0-17)');
+  tap({ 'data-tm-side': 'away' });
+  maps = els['#rep-panel-maps'].innerHTML;
+  assert.match(maps, /data-node="(1[89]|2\d|3[0-5])"/, 'away nodes (indices 18-35)');
+  assert.doesNotMatch(maps, /data-node="\d"/);
+  tap({ 'data-tm-mode': 'hulls' });
+  maps = els['#rep-panel-maps'].innerHTML;
+  assert.match(maps, /Zonas defensivas/);
+  assert.match(maps, /data-hull-mean="/);
+  assert.doesNotMatch(maps, /data-node=/);
   tap({ 'data-rep-next': '1' });
   assert.equal(nextClicks, 1);
   view.destroy();
@@ -272,4 +291,56 @@ test('calibration --presets: presetVariants, evaluatePresetVariant, and formatPr
   const md = formatPresetsReport([rPreset, rUnfam], { engineVersion: 'test', configHash: 'abc', matches: 2, seedStart: 1, seedEnd: 2 });
   assert.match(md, /PASS/);
   assert.match(md, /balanced\.unfamiliar30/);
+});
+
+test('renderTacticalMapSvg: edge threshold, line width by volume, hull polygons, graceful old reports', () => {
+  /** @type {any} */
+  const map = {
+    network: {
+      nodes: [
+        { index: 1, x: 20, y: 30, passes: 10, received: 4 },
+        { index: 2, x: 50, y: 20, passes: 6, received: 10 },
+        { index: 3, x: 70, y: 50, passes: 1, received: 3 },
+        { index: 4, x: 80, y: 30, passes: 1, received: 3 },
+      ],
+      edges: [
+        { a: 1, b: 2, ab: 6, ba: 4, total: 10 },
+        { a: 2, b: 3, ab: 5, ba: 1, total: 6 },
+        { a: 1, b: 4, ab: 3, ba: 1, total: 4 },
+        { a: 1, b: 3, ab: 1, ba: 0, total: 1 },
+      ],
+      attempted: 30, completed: 20, passRate: 2 / 3, centrality: 0.2,
+    },
+    hulls: [
+      { index: 2, count: 3, total: 4, mean: { x: 30, y: 30 }, hull: [{ x: 20, y: 20 }, { x: 40, y: 20 }, { x: 30, y: 40 }] },
+      { index: 3, count: 1, total: 1, mean: { x: 60, y: 10 }, hull: [{ x: 60, y: 10 }] },
+    ],
+  };
+  const players = [{ index: 1, number: 4, shortName: 'A' }, { index: 2, number: 8, shortName: 'B' }, { index: 3, number: 9, shortName: 'C' }];
+  const net = renderTacticalMapSvg(map, players, 'network');
+  assert.match(net, /data-edge="1-2"[^>]*stroke-width="2.6"/);
+  assert.match(net, /data-edge="2-3"/);
+  assert.doesNotMatch(net, /data-edge="1-3"/, 'below the clean threshold');
+  assert.doesNotMatch(net, /data-edge="1-4"/, '4 passes is below MIN_EDGE_PASSES (6)');
+  assert.match(renderTacticalMapSvg(map, players, 'network', 4), /data-edge="1-4"/);
+  assert.equal((net.match(/class="tm-node"/g) ?? []).length, 4);
+  assert.match(net, />8<\/text>/);
+  const hulls = renderTacticalMapSvg(map, players, 'hulls');
+  assert.equal((hulls.match(/<polygon class="tm-hull"/g) ?? []).length, 1, 'degenerate hulls draw only their mean');
+  assert.match(hulls, /points="20,20 40,20 30,40"/);
+  assert.match(hulls, /data-hull-mean="3"/);
+
+  const locale = new LocaleManager({ uiStrings: config.uiStrings, initial: 'en-GB' });
+  const session = new MatchdaySession({ config, configHash, homeSquad, awaySquad, storage: memStorage(), search: '?seed=3' });
+  const stats = MatchEngine.create(session.prepareKickOff(), config).getStats();
+  const report = /** @type {any} */ ({
+    stats,
+    seed: 1, teamNames: { home: 'H', away: 'A' }, score: { home: 0, away: 0 }, scorers: { home: [], away: [] },
+    motm: null, keyEvents: [], players: [], formationIds: { home: '4-4-2', away: '4-4-2' }, familiarity: null,
+  });
+  const view = new PostMatchReportView({ locale, report, config, onNextMatch: () => {} });
+  const { els, tap } = mountView(view);
+  tap({ 'data-rep-tab': 'maps' });
+  assert.match(els['#rep-panel-maps'].innerHTML, /not available/);
+  view.destroy();
 });

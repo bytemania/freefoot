@@ -64,6 +64,9 @@
                 },
                 "xt": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "distance": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [
@@ -818,6 +821,24 @@
           "$ref": "#/$defs/coefficient"
         },
         "shotBodyP": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "receiveRadius": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "receiveC0": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "receiveC1": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "receiveGoalSide": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "receiveZone": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "receiveBehindP": {
           "$ref": "#/$defs/coefficient"
         }
       },

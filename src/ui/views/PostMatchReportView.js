@@ -1,12 +1,13 @@
 /**
  * Post-Match Report screen (docs/designs/matchday_loop_phase1.md):
- * Mobile-first 3-tab layout (`Summary` | `Events & Stats` | `Ratings`) with a `PT`/`EN` toggle
+ * Mobile-first 4-tab layout (`Summary` | `Events & Stats` | `Ratings` | `Tactical maps`) with a `PT`/`EN` toggle
  * and a sticky `Next Match` bar. Consumes an immutable `MatchReport` snapshot.
  */
 import { View } from './View.js';
 import { StatsView } from './StatsView.js';
 import { ratingClass } from './ManagerView.js';
 import { positionCode, positionLabel, roleCode } from '../positions.js';
+import { MIN_EDGE_PASSES } from '../../runtime/matchday/TacticalMaps.js';
 
 const PARTIAL = `
 <div class="matchday-shell rep-shell">
@@ -28,6 +29,7 @@ const PARTIAL = `
       </div>
     </section>
     <section class="rep-tab-panel is-hidden" id="rep-panel-ratings"></section>
+    <section class="rep-tab-panel is-hidden" id="rep-panel-maps"></section>
   </div>
   <footer class="md-footer rep-footer">
     <span class="rep-next-note muted" id="rep-next-note"></span>
@@ -38,6 +40,66 @@ const PARTIAL = `
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const PL = 105;
+const PW = 68;
+const HULL_COLOURS = ['#f59e0b', '#38bdf8', '#a78bfa', '#f472b6', '#34d399', '#fb7185', '#facc15', '#60a5fa', '#c084fc', '#4ade80'];
+
+/** Pitch markings (105 x 68 viewBox, attack left to right). */
+const PITCH_LINES = `<rect x="0" y="0" width="${PL}" height="${PW}" class="tm-grass"/>
+  <g class="tm-line"><rect x="0" y="0" width="${PL}" height="${PW}"/><line x1="52.5" y1="0" x2="52.5" y2="${PW}"/>
+  <circle cx="52.5" cy="34" r="9.15"/><rect x="0" y="13.84" width="16.5" height="40.32"/><rect x="88.5" y="13.84" width="16.5" height="40.32"/>
+  <rect x="0" y="24.84" width="5.5" height="18.32"/><rect x="99.5" y="24.84" width="5.5" height="18.32"/></g>`;
+
+/** @param {number} v */
+const f1 = (v) => (Math.round(v * 10) / 10).toString();
+
+/**
+ * Renders one team's tactical map as an SVG pitch: the passing network (`mode = 'network'`) or the
+ * defensive recovery hulls (`mode = 'hulls'`). Pure: exported for tests.
+ * @param {import('../../runtime/matchday/TacticalMaps.js').TeamTacticalMap} map
+ * @param {{index: number, number: number, shortName: string}[]} players
+ * @param {'network' | 'hulls'} mode
+ * @param {number} [minEdge] pairs below this many passes are not drawn
+ * @returns {string}
+ */
+export function renderTacticalMapSvg(map, players, mode, minEdge = MIN_EDGE_PASSES) {
+  const byIndex = new Map(players.map((p) => [p.index, p]));
+  let body = '';
+  if (mode === 'network') {
+    const { nodes, edges } = map.network;
+    const pos = new Map(nodes.map((n) => [n.index, n]));
+    const drawn = edges.filter((e) => e.total >= minEdge && pos.has(e.a) && pos.has(e.b));
+    const maxEdge = drawn.reduce((m, e) => Math.max(m, e.total), 1);
+    const maxInv = nodes.reduce((m, n) => Math.max(m, n.passes + n.received), 1);
+    body += drawn
+      .map((e) => {
+        const a = /** @type {any} */ (pos.get(e.a));
+        const b = /** @type {any} */ (pos.get(e.b));
+        const w = 0.4 + 2.2 * (e.total / maxEdge);
+        return `<line class="tm-edge" data-edge="${e.a}-${e.b}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke-width="${f1(w)}"/>`;
+      })
+      .join('');
+    body += nodes
+      .map((n) => {
+        const r = 1.6 + 2.2 * Math.sqrt((n.passes + n.received) / maxInv);
+        const num = byIndex.get(n.index)?.number ?? '';
+        return `<g class="tm-node" data-node="${n.index}"><circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${f1(r)}"/><text x="${f1(n.x)}" y="${f1(n.y + 1)}">${num}</text></g>`;
+      })
+      .join('');
+  } else {
+    map.hulls.forEach((h, i) => {
+      const c = HULL_COLOURS[i % HULL_COLOURS.length];
+      const num = byIndex.get(h.index)?.number ?? '';
+      if (h.hull.length >= 3) {
+        const pts = h.hull.map((p) => `${f1(p.x)},${f1(p.y)}`).join(' ');
+        body += `<polygon class="tm-hull" data-hull="${h.index}" points="${pts}" fill="${c}" stroke="${c}"/>`;
+      }
+      body += `<g class="tm-hull-mean" data-hull-mean="${h.index}"><circle cx="${f1(h.mean.x)}" cy="${f1(h.mean.y)}" r="2" fill="${c}"/><text x="${f1(h.mean.x)}" y="${f1(h.mean.y + 0.9)}">${num}</text></g>`;
+    });
+  }
+  return `<svg class="tm-pitch" viewBox="-1 -1 ${PL + 2} ${PW + 2}" preserveAspectRatio="xMidYMid meet" role="img">${PITCH_LINES}${body}</svg>`;
+}
 
 /** @param {number} eff */
 const tierOf = (eff) => (eff >= 80 ? 'fluid' : eff >= 50 ? 'competent' : 'unfamiliar');
@@ -61,8 +123,12 @@ export class PostMatchReportView extends View {
     this.onNextMatch = onNextMatch;
     this.careerSummary = careerSummary;
     this.userClubId = userClubId;
-    /** @type {'summary' | 'events' | 'ratings'} */
+    /** @type {'summary' | 'events' | 'ratings' | 'maps'} */
     this.tab = 'summary';
+    /** @type {'home' | 'away'} */
+    this.mapSide = 'home';
+    /** @type {'network' | 'hulls'} */
+    this.mapMode = 'network';
     this.statsView = new StatsView({ locale });
   }
 
@@ -73,9 +139,9 @@ export class PostMatchReportView extends View {
     return v === k ? id : v;
   }
 
-  /** @param {'summary' | 'events' | 'ratings'} tab */
+  /** @param {'summary' | 'events' | 'ratings' | 'maps'} tab */
   selectTab(tab) {
-    if (tab !== 'summary' && tab !== 'events' && tab !== 'ratings') return;
+    if (tab !== 'summary' && tab !== 'events' && tab !== 'ratings' && tab !== 'maps') return;
     this.tab = tab;
     this.#render();
   }
@@ -98,6 +164,20 @@ export class PostMatchReportView extends View {
       const tabBtn = el?.closest?.('[data-rep-tab]');
       if (tabBtn) {
         this.selectTab(/** @type {any} */ (tabBtn.getAttribute('data-rep-tab')));
+        return;
+      }
+      const sideBtn = el?.closest?.('[data-tm-side]');
+      if (sideBtn) {
+        const side = sideBtn.getAttribute('data-tm-side');
+        if (side === 'home' || side === 'away') this.mapSide = side;
+        this.#render();
+        return;
+      }
+      const modeBtn = el?.closest?.('[data-tm-mode]');
+      if (modeBtn) {
+        const mode = modeBtn.getAttribute('data-tm-mode');
+        if (mode === 'network' || mode === 'hulls') this.mapMode = mode;
+        this.#render();
         return;
       }
       if (el?.closest?.('[data-rep-next]')) {
@@ -160,6 +240,7 @@ export class PostMatchReportView extends View {
         { id: 'summary', label: t('matchReport.tabSummary') },
         { id: 'events', label: t('matchReport.tabEventsStats') },
         { id: 'ratings', label: t('matchReport.tabRatings') },
+        { id: 'maps', label: t('matchReport.tabMaps') },
       ]
         .map((tab) => {
           const on = this.tab === tab.id;
@@ -174,6 +255,9 @@ export class PostMatchReportView extends View {
     sumPanel?.classList.toggle('is-hidden', this.tab !== 'summary');
     evPanel?.classList.toggle('is-hidden', this.tab !== 'events');
     ratPanel?.classList.toggle('is-hidden', this.tab !== 'ratings');
+    const mapsPanel = this.root.querySelector('#rep-panel-maps');
+    mapsPanel?.classList.toggle('is-hidden', this.tab !== 'maps');
+    if (mapsPanel) mapsPanel.innerHTML = this.#renderMaps();
 
     // Tab 1: Summary (Scoreboard + Scorers + MOTM + Familiarity Progression)
     if (sumPanel) {
@@ -350,6 +434,39 @@ export class PostMatchReportView extends View {
     if (nextNote) nextNote.textContent = t(this.careerSummary ? 'career.careerCarryoverNote' : 'matchReport.nextMatchNote');
     const nextBtn = this.root.querySelector('#rep-next');
     if (nextBtn) nextBtn.textContent = t(this.careerSummary ? 'career.backToSeason' : 'matchReport.nextMatch');
+  }
+
+  /** Tab 4: passing network / defensive hulls for the selected side. */
+  #renderMaps() {
+    const t = (/** @type {string} */ k, /** @type {Record<string, any>} */ p = {}) => this.locale.t(k, p);
+    const r = this.report;
+    const maps = r.tacticalMaps;
+    if (!maps) return `<div class="rep-card"><div class="muted">${esc(t('matchReport.mapsUnavailable'))}</div></div>`;
+    const side = this.mapSide;
+    const map = maps[side];
+    const teamIndex = side === 'home' ? 0 : 1;
+    const players = r.players.filter((p) => p.teamIndex === teamIndex);
+    const seg = (/** @type {string} */ attr, /** @type {string} */ val, /** @type {string} */ cur, /** @type {string} */ label) =>
+      `<button type="button" class="md-tab${val === cur ? ' is-active' : ''}" aria-pressed="${val === cur}" ${attr}="${val}">${esc(label)}</button>`;
+    const net = map.network;
+    const stats =
+      this.mapMode === 'network'
+        ? `<div class="tm-stats" id="rep-tm-stats">
+            <span>${esc(t('matchReport.centrality'))} <strong>${Math.round(net.centrality * 100)}%</strong></span>
+            <span>${esc(t('matchReport.passRate'))} <strong>${Math.round(net.passRate * 100)}%</strong> <span class="muted">(${net.completed}/${net.attempted})</span></span>
+          </div>
+          <div class="muted tm-note">${esc(t('matchReport.networkNote', { n: MIN_EDGE_PASSES }))}</div>`
+        : `<div class="muted tm-note">${esc(t('matchReport.hullsNote'))}</div>`;
+    const empty = this.mapMode === 'network' ? net.nodes.length === 0 : map.hulls.length === 0;
+    return `<div class="rep-card" id="rep-tactical-maps">
+      <div class="tm-toggles">
+        <div class="tm-seg">${seg('data-tm-side', 'home', side, r.teamNames.home)}${seg('data-tm-side', 'away', side, r.teamNames.away)}</div>
+        <div class="tm-seg">${seg('data-tm-mode', 'network', this.mapMode, t('matchReport.passingNetwork'))}${seg('data-tm-mode', 'hulls', this.mapMode, t('matchReport.defensiveHulls'))}</div>
+      </div>
+      ${stats}
+      ${empty ? `<div class="muted">${esc(t('matchReport.mapsEmpty'))}</div>` : renderTacticalMapSvg(map, players, this.mapMode)}
+      <div class="muted tm-note">${esc(t('matchReport.attackRight'))}</div>
+    </div>`;
   }
 
   destroy() {

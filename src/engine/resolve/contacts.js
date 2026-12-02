@@ -331,6 +331,7 @@ function reception(state) {
   }
   if (rIdx >= 0) {
     const r = state.players[rIdx];
+    if (contestReception(state, r)) return;
     firstTouch(
       hyp(b.vx, b.vy), pressureAt(state, r.team, r.x, r.y, pressureDist(state)), getEffectiveAttribute(r, 'firstTouch', state.k),
       getEffectiveAttribute(r, 'technique', state.k), k, nextFloat(state.rng), touchOut,
@@ -354,6 +355,58 @@ function reception(state) {
   }
   // The pass has run out of pace with nobody on it.
   if (b.vx === 0 && b.vy === 0) endPass(state, false);
+}
+
+/**
+ * Contested reception (off at `contest.receiveRadius` 0): the nearest outfield opponent within `receiveRadius`
+ * of the arriving ball, within `receiveZone` metres of their own goal (0 = anywhere), challenges for it, winning with sigmoid(receiveC0 + receiveC1 (n(positioning) -
+ * n(receiver firstTouch)) + receiveGoalSide when goal-side of the receiver). Won in the defender's own box it is
+ * put behind for a corner (`receiveBehindP`) or cleared, elsewhere intercepted. Returns whether the defender took it.
+ * @param {import('../state/MatchState.js').MatchState} state
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} r the receiver
+ * @returns {boolean}
+ */
+function contestReception(state, r) {
+  const c = state.k.weights.contest;
+  const radius = c.receiveRadius ?? 0;
+  if (!(radius > 0)) return false;
+  const b = state.ball;
+  let q = null;
+  let best = radius;
+  for (const i of state.onPitchList) {
+    const o = state.players[i];
+    if (o.team === r.team || o.isKeeper === 1) continue;
+    const d = hyp(o.x - b.x, o.y - b.y);
+    if (d < best) {
+      best = d;
+      q = o;
+    }
+  }
+  if (q === null) return false;
+  // Only near the defender's own goal (within `receiveZone` metres; 0 = anywhere).
+  if ((c.receiveZone ?? 0) > 0 && along(state, q.team, b.x) > c.receiveZone) return false;
+  const goalSide = along(state, q.team, q.x) < along(state, q.team, r.x) ? 1 : 0;
+  const pWin = sigmoid(
+    c.receiveC0 + c.receiveC1 * (n(getEffectiveAttribute(q, 'positioning', state.k)) - n(getEffectiveAttribute(r, 'firstTouch', state.k))) + c.receiveGoalSide * goalSide,
+  );
+  if (nextFloat(state.rng) >= pWin) return false;
+  endPass(state, false);
+  if (inOwnBox(state, q.team, q.x, q.y)) {
+    if (nextFloat(state.rng) < (c.receiveBehindP ?? 0)) {
+      // Put behind under pressure: a corner.
+      b.owner = -1;
+      b.lastTouch = q.index;
+      b.touchTick = state.tick;
+      startRestart(state, 'CORNER', r.team, attackGoalX(state, r.team), b.y < GOAL_Y ? 0 : PITCH_WIDTH);
+      return true;
+    }
+    giveBall(state, q.index, false);
+    launchClearance(state, q);
+  } else {
+    state.emit('INTERCEPTION', { teamIndex: q.team, actorIndex: q.index, x: q.x, y: q.y });
+    giveBall(state, q.index, false);
+  }
+  return true;
 }
 
 /**
