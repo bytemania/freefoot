@@ -18,7 +18,7 @@ import { zoneOf } from '../events/MatchEvent.js';
 import { dribbleOutcome } from '../resolve/duels.js';
 import { n } from '../resolve/passing.js';
 import { xg as xgModel } from '../xg/ShotModels.js';
-import { giveBall, launchPass, launchShot, launchClearance } from './Actions.js';
+import { giveBall, launchPass, meetPoint, launchShot, launchClearance } from './Actions.js';
 import { decideOffBall, updateBoxSlots, updateSupportSpots } from './OffBallDecision.js';
 import { PHASE_EVERY, isAttackingPhase, updatePhases } from '../tactics/Phase.js';
 import {
@@ -302,9 +302,9 @@ export function passScore(state, p, r, line) {
   let ax = r.x;
   let ay = r.y;
   if (passKind === 'THROUGH' || r.pendingAction === ACTION.RUN) {
-    const t = dist / shape.speed;
-    ax += r.vx * t;
-    ay += r.vy * t;
+    const m = meetPoint(state, p, r, shape.speed);
+    ax = m.x;
+    ay = m.y;
     ax = ax < 0 ? 0 : ax > PITCH_LENGTH ? PITCH_LENGTH : ax;
     ay = ay < 0 ? 0 : ay > PITCH_WIDTH ? PITCH_WIDTH : ay;
   }

@@ -12,7 +12,7 @@ attributes:
 # Carrier decision model (§9a, §9b). w = feature weights per action.
 decision:
   offsideMisjudge: {value: 0.45, initial: false}  # m, +-error in the carrier reading of the offside line
-  throughLineGap: {value: 4, initial: false}  # m, a THROUGH ball goes to a receiver at most this far short of the line
+  throughLineGap: {value: 2, initial: false}  # m, a THROUGH ball goes to a receiver at most this far short of the line
   tti:
     reactionSec: {value: 0.3, initial: false}  # s, a defender reads the pass before running
     marginScale: {value: 0.5, initial: false}  # s, steepness of the margin -> safety curve
@@ -409,6 +409,12 @@ attack:
   crossToSlot: {value: 1, initial: false}
   cutbackLane: {value: 0, initial: false}
   bylineAlong: {value: 94, initial: false}
+  # Through balls (Actions.js meetPoint). meetPoint 1: the ball is played to where it meets the runner along his line
+  # at meetSpeed m/s, stopping meetGoalGap m short of the goal line; values in (0, 1] blend from the old lead (0) to
+  # that point. Tried and removed: a once-per-possession corridor plan (every setting cost goals and crosses).
+  meetPoint: {value: 0.5, initial: false}
+  meetSpeed: {value: 6.5, initial: false}
+  meetGoalGap: {value: 6, initial: false}
 
 offBall:
   runFromWinger: {value: 1, initial: false}  # 1 = a winger on the ball also releases the striker's diagonal run

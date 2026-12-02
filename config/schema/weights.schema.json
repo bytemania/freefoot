@@ -1848,7 +1848,10 @@
         "evadeSpin",
         "crossToSlot",
         "cutbackLane",
-        "bylineAlong"
+        "bylineAlong",
+        "meetPoint",
+        "meetSpeed",
+        "meetGoalGap"
       ],
       "properties": {
         "boxAlong": {
@@ -1909,6 +1912,15 @@
           "$ref": "#/$defs/coefficient"
         },
         "bylineAlong": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "meetPoint": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "meetSpeed": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "meetGoalGap": {
           "$ref": "#/$defs/coefficient"
         }
       }

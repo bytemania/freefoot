@@ -68,7 +68,9 @@ function moraleOf(s, individual) {
 
 /** Runs a VAR match on `cfg` until its first VAR_DECISION; returns everything around it. */
 /** A seed whose VAR match scores (in the first half). */
-const GOAL_SEED = 1;
+const GOAL_SEED = 2;
+/** A seed whose first check (with penalty checks forced on) is a possible penalty. */
+const PEN_SEED = 2;
 
 function firstDecision(cfg, seed = 1) {
   const engine = MatchEngine.create(varInput(seed), cfg, { debug: false });
@@ -199,7 +201,7 @@ test('goalConfirmed: the call stands, no reactions, the score is kept, and the k
 
 test('penaltyAwarded: play is stopped for a box challenge, then a penalty with its event, added time and morale', () => {
   const cfg = varConfig({ penaltyCheck: { missed: { checkP: 1, awardP: 1 } } });
-  const { s, check, pre, decision, events, subject } = firstDecision(cfg);
+  const { s, check, pre, decision, events, subject } = firstDecision(cfg, PEN_SEED);
   const defending = check.teamIndex;
   assert.equal(check.meta.incident, 'POSSIBLE_PENALTY');
   assert.equal(pre.restart.state, 'DEAD_BALL', 'play was stopped for the check');
@@ -224,7 +226,7 @@ test('penaltyAwarded: play is stopped for a box challenge, then a penalty with i
 
 test('noPenalty: the check clears the challenge and the drop ball stands', () => {
   const cfg = varConfig({ penaltyCheck: { missed: { checkP: 1, awardP: 0 } } });
-  const { s, decision, events } = firstDecision(cfg);
+  const { s, decision, events } = firstDecision(cfg, PEN_SEED);
   assert.equal(decision.meta.outcome, 'noPenalty');
   assert.ok(!events.some((e) => e.type === 'PENALTY_AWARDED'));
   assert.equal(s.restart.kind, 'DROP_BALL');
