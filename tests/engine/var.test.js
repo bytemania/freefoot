@@ -70,7 +70,7 @@ function moraleOf(s, individual) {
 /** A seed whose VAR match scores (in the first half). */
 const GOAL_SEED = 2;
 /** A seed whose first check (with penalty checks forced on) is a possible penalty. */
-const PEN_SEED = 2;
+const PEN_SEED = 1;
 
 function firstDecision(cfg, seed = 1) {
   const engine = MatchEngine.create(varInput(seed), cfg, { debug: false });

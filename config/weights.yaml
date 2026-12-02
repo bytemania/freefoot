@@ -150,8 +150,8 @@ aerial:
 
 shot:
   r2: {value: 1.4, initial: false}  # error radius growth per 11 m beyond the penalty spot
-  blockBehindP: {value: 0.5, initial: false}  # a blocked shot carries on wide of goal
-  r0: {value: 2.5, initial: false}
+  blockBehindP: {value: 0.35, initial: false}  # a blocked shot carries on wide of goal
+  r0: {value: 2.15, initial: false}
   r1: {value: 0.8, initial: false}
   skillAcc: {value: 0.95, initial: false}  # share of the error radius a top finisher removes
   postWidth: {value: 0.12, initial: true}
@@ -472,6 +472,10 @@ setPieces:
   cornerRestDefX: {value: 50, initial: true}
   cornerOutletX: {value: 52, initial: true}
   wideFkDist: {value: 27, initial: true}
+  targetFinishing: {value: 0.3, initial: false}  # corner / wide free-kick target: jumpingReach + this x finishing
+  targetNoise: {value: 6, initial: false}  # + up to this many attribute points at random (0 = always the best)
+  boxFinishing: {value: 0.5, initial: false}  # corner box places: ranked by jumpingReach + this x finishing
+  cbUp: {value: 4, initial: false}  # + this for a centre-back (they go up for corners)
 
 # Morale and momentum (src/engine/morale/Morale.js). Morale is 0-100, 75 neutral; a
 # player's level is 0 at `neutral`, +1 at `highRef`, -1 at `lowRef` (clamped to

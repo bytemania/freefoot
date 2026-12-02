@@ -157,17 +157,22 @@ test('individual morale moves with the player’s own actions, tempered by compo
 });
 
 test('a full match: every rating stays in 0-10, morale in 0-100, both copied into the RenderSnapshot and kept by save/restore', () => {
-  const engine = MatchEngine.create(sampleInput(3), config);
-  // Each step stops at half-time (and at a forced decision for the human home side: answer it with no
-  // substitution), so play on until the whistle.
-  for (let i = 0; i < 10; i++) {
-    const r = engine.step(200000);
-    if (r.stoppedFor === 'FULL_TIME') break;
-    if (r.stoppedFor === 'FORCED_DECISION') {
-      for (const t of engine.state.teams) {
-        if (t.forcedDecision) engine.applyCommand({ issuer: 'human', type: 'RESOLVE_FORCED', teamIndex: t.index, payload: {} });
+  // Morale spreads with goals, so use the first sample match with at least two (a 0-0 leaves it near the base).
+  let engine = MatchEngine.create(sampleInput(1), config);
+  for (let seed = 1; seed <= 10; seed++) {
+    if (seed > 1) engine = MatchEngine.create(sampleInput(seed), config);
+    // Each step stops at half-time (and at a forced decision for the human home side: answer it with no
+    // substitution), so play on until the whistle.
+    for (let i = 0; i < 10; i++) {
+      const r = engine.step(200000);
+      if (r.stoppedFor === 'FULL_TIME') break;
+      if (r.stoppedFor === 'FORCED_DECISION') {
+        for (const t of engine.state.teams) {
+          if (t.forcedDecision) engine.applyCommand({ issuer: 'human', type: 'RESOLVE_FORCED', teamIndex: t.index, payload: {} });
+        }
       }
     }
+    if (engine.state.teams[0].score + engine.state.teams[1].score >= 2) break;
   }
   assert.equal(engine.state.restart.state, 'FULL_TIME', 'the match was played to the end');
   const s = engine.state;

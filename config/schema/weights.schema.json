@@ -1334,6 +1334,18 @@
         },
         "wideFkDist": {
           "$ref": "#/$defs/coefficient"
+        },
+        "targetFinishing": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "targetNoise": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "boxFinishing": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "cbUp": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [

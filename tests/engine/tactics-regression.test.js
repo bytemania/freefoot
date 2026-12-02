@@ -217,7 +217,8 @@ test('single-instruction knob bounds and deterministic directional effects hold 
     }
   }
 
-  // Deterministic paired-seed opposing-axis directional checks (2 seeds x home/away = 4 matches per axis).
+  // Deterministic paired-seed opposing-axis directional checks (4 seeds x home/away = 8 matches per axis; 2 seeds
+  // proved too noisy for the interception axis).
   // Testing opposite ends of each tuned axis maximizes signal-to-noise for fast CI while covering all tuned options.
   /** @type {Array<[string, string, string, string, 'up' | 'down']>} */
   const axisChecks = [
@@ -227,7 +228,7 @@ test('single-instruction knob bounds and deterministic directional effects hold 
   ];
   for (const [inst, optA, optB, metric, dir] of axisChecks) {
     let diffSum = 0;
-    for (const seed of [11, 22]) {
+    for (const seed of [11, 22, 33, 44]) {
       const a = playPaired(seed, { formationId: '4-3-3', instructions: { [inst]: optA } }, { formationId: '4-3-3', instructions: { [inst]: optB } });
       const b = playPaired(seed, { formationId: '4-3-3', instructions: { [inst]: optB } }, { formationId: '4-3-3', instructions: { [inst]: optA } });
       diffSum += a.metrics[0][metric] - a.metrics[1][metric];

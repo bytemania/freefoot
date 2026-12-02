@@ -617,7 +617,10 @@ export function executeRestartAction(state, takerIdx, kind, direct) {
       const q = state.players[i];
       if (q.team !== team || i === takerIdx || q.isKeeper === 1) continue;
       if (!inAttackingBox(state, team, q.x, q.y)) continue;
-      const reachScore = getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'finishing', state.k);
+      // A delivery goes to an area, not a name: `targetFinishing` weighs finishing against the jump, and
+      // `targetNoise` (attribute points) lets whoever attacks the ball best on the day win it (0 = always the best).
+      const spk = state.k.weights.setPieces;
+      const reachScore = getEffectiveAttribute(q, 'jumpingReach', state.k) + (spk.targetFinishing ?? 1) * getEffectiveAttribute(q, 'finishing', state.k) + ((spk.targetNoise ?? 0) > 0 ? spk.targetNoise * nextFloat(state.rng) : 0);
       if (reachScore > bestReach) {
         bestReach = reachScore;
         target = i;
