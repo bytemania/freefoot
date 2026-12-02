@@ -402,6 +402,13 @@ attack:
   evadeCheck: {value: 0.4, initial: false}
   evadeShort: {value: 3, initial: false}
   evadeSpin: {value: 3, initial: false}
+  # Crossing (CarrierDecision.js). crossToSlot 1: a cross from past bylineAlong goes back along the ground to the
+  # cut-back edge holder when the lane is cutbackLane m clear; 2: otherwise also into the space of the best-placed
+  # spot or post holder (measured worse than a cross to the best header). Tried and removed: a byline carry along
+  # the goal line and a pass bonus for releasing the overlapping full-back (both cost goals with no gain).
+  crossToSlot: {value: 1, initial: false}
+  cutbackLane: {value: 0, initial: false}
+  bylineAlong: {value: 94, initial: false}
 
 offBall:
   runFromWinger: {value: 1, initial: false}  # 1 = a winger on the ball also releases the striker's diagonal run

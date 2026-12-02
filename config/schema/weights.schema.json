@@ -1845,7 +1845,10 @@
         "evadePeriod",
         "evadeCheck",
         "evadeShort",
-        "evadeSpin"
+        "evadeSpin",
+        "crossToSlot",
+        "cutbackLane",
+        "bylineAlong"
       ],
       "properties": {
         "boxAlong": {
@@ -1897,6 +1900,15 @@
           "$ref": "#/$defs/coefficient"
         },
         "evadeSpin": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "crossToSlot": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "cutbackLane": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "bylineAlong": {
           "$ref": "#/$defs/coefficient"
         }
       }

@@ -155,13 +155,15 @@ function offsideLine(state, team) {
  * @param {string} [restartKind] the restart this delivers, or '' for open play
  * @param {number} [aimX] destination when there is no receiver
  * @param {number} [aimY]
+ * @param {boolean} [toPoint] aim at (aimX, aimY) even with a receiver (a cross into space; the receiver runs onto it)
  * @returns {boolean}
  */
-export function launchPass(state, p, receiverIdx, kind, restartKind = '', aimX = 0, aimY = 0) {
+export function launchPass(state, p, receiverIdx, kind, restartKind = '', aimX = 0, aimY = 0, toPoint = false) {
   const k = state.k.weights;
   const r = receiverIdx >= 0 ? state.players[receiverIdx] : null;
-  const tx = r ? r.x : aimX;
-  const ty = r ? r.y : aimY;
+  // `toPoint`: a delivery into space (a cross to a box slot) aims at (aimX, aimY) and the receiver runs onto it.
+  const tx = r && !toPoint ? r.x : aimX;
+  const ty = r && !toPoint ? r.y : aimY;
   const dist = Math.sqrt((tx - p.x) * (tx - p.x) + (ty - p.y) * (ty - p.y));
   const shape = k.ball.kinds[kind === 'GK_THROW' ? 'SHORT' : kind === 'GK_KICK' ? 'LONG' : kind];
   const lofted = !GROUND_KINDS.has(kind);

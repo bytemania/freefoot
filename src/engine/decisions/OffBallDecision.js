@@ -476,6 +476,9 @@ export function updateBoxSlots(state, team) {
   const ts = state.teams[team];
   const prev = ts.boxPlayer;
   const owner = state.ball.owner;
+  // The team's own pass in flight: the plan stands until somebody has the ball.
+  const flight = state.ball.pass;
+  if (owner < 0 && flight !== null && state.players[flight.passer].team === team && a !== undefined && a.boxAlong > 0) return;
   const off = a === undefined || a.boxAlong <= 0 || owner < 0 || state.players[owner].team !== team || !isAttackingPhase(ts.phase) || along(state, team, state.players[owner].x) < a.boxAlong;
   if (off) {
     prev[0] = prev[1] = prev[2] = prev[3] = -1;

@@ -596,6 +596,34 @@ export function decideCarrier(state, p) {
           target = i;
         }
       }
+      const plan = k.attack;
+      if (plan !== undefined && plan.crossToSlot > 0) {
+        const bp = state.teams[team].boxPlayer;
+        // From the byline inside the width of the box: the pull-back along the ground to the cut-back edge.
+        const edge = bp[3];
+        if (edge >= 0 && along(state, team, p.x) >= plan.bylineAlong && !looksOffside(state, p, state.players[edge], line) && opponentToSegment(state, team, p.x, p.y, state.players[edge].x, state.players[edge].y) >= plan.cutbackLane) {
+          launchPass(state, p, edge, 'SHORT');
+          break;
+        }
+        // Otherwise (`crossToSlot` 2) the cross goes into the space of the best-placed holder of the spot or a post
+        // (most room from the defenders, then the better header and finisher), and they attack it.
+        let slot = -1;
+        let bestRoom = -Infinity;
+        for (let s2 = 0; s2 < (plan.crossToSlot >= 2 ? 3 : 0); s2++) {
+          const q = bp[s2] >= 0 ? state.players[bp[s2]] : null;
+          if (q === null || looksOffside(state, p, q, line)) continue;
+          const room = Math.min(nearestOpponent(state, team, q.x, q.y), 4) + 0.05 * (getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'finishing', state.k));
+          if (room > bestRoom) {
+            bestRoom = room;
+            slot = s2;
+          }
+        }
+        if (slot >= 0) {
+          const q = state.players[bp[slot]];
+          launchPass(state, p, q.index, 'CROSS', '', q.px, q.py, true);
+          break;
+        }
+      }
       launchPass(state, p, target, 'CROSS', '', gx === 0 ? 11 : PITCH_LENGTH - 11, GOAL_Y);
       break;
     }

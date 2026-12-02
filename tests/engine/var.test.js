@@ -68,7 +68,7 @@ function moraleOf(s, individual) {
 
 /** Runs a VAR match on `cfg` until its first VAR_DECISION; returns everything around it. */
 /** A seed whose VAR match scores (in the first half). */
-const GOAL_SEED = 3;
+const GOAL_SEED = 1;
 
 function firstDecision(cfg, seed = 1) {
   const engine = MatchEngine.create(varInput(seed), cfg, { debug: false });
