@@ -73,7 +73,7 @@ function shotRate(make, trials = 300) {
 function withoutBoxWeights() {
   const cfg = structuredClone(config);
   const w = cfg.weights.decision.w.shot;
-  for (const k of ['box', 'clearLane', 'oneOnOne', 'longRange']) w[k].value = 0;
+  for (const k of ['box', 'clearLane', 'oneOnOne', 'longRange', 'longBonus']) w[k].value = 0;
   return cfg;
 }
 
@@ -86,10 +86,16 @@ test('shot utility: inside the 16.5 m box (box x xG, clear lane, 1v1) beats a 27
   const outside = scene({ x: 78, y: 34 }, [{ x: 70, y: 20 }]);
   const far = shotUtility(outside.state, outside.state.players[STRIKER], 0);
   assert.ok(far && !far.inBox);
+  assert.ok(inBox.score > far.score + 0.1, `the clear chance in the box is still preferred (${inBox.score.toFixed(3)} vs ${far.score.toFixed(3)})`);
+  // The box bonus (box x xG, clear lane, 1v1) comes on top of the better chance itself; measured against the 27 m
+  // shot without its own long-range bonus (`longBonus`, which makes distance shooting a real option).
+  const noLong = structuredClone(config);
+  noLong.weights.decision.w.shot.longBonus.value = 0;
+  const outsidePlain = scene({ x: 78, y: 34 }, [{ x: 70, y: 20 }], noLong);
+  const farPlain = /** @type {any} */ (shotUtility(outsidePlain.state, outsidePlain.state.players[STRIKER], 0));
   const w = config.weights.decision.w.shot;
-  // The box bonus (box x xG, clear lane, 1v1) comes on top of the better chance itself.
   const bonus = w.box.value * inBox.xg + w.clearLane.value + w.oneOnOne.value;
-  assert.ok(inBox.score - far.score > bonus, `${inBox.score.toFixed(3)} vs ${far.score.toFixed(3)} (bonus ${bonus.toFixed(3)})`);
+  assert.ok(inBox.score - farPlain.score > bonus, `${inBox.score.toFixed(3)} vs ${farPlain.score.toFixed(3)} (bonus ${bonus.toFixed(3)})`);
 
   // Same spot, a defender in the shooting cone: no clear-lane or 1v1 bonus.
   const crowded = scene({ x: 95, y: 30 }, [{ x: 99, y: 31 }]);
@@ -107,14 +113,17 @@ test('box-entry shooting propensity: carriers shoot far more often inside the bo
   const outScene = (/** @type {any} */ cfg) => scene({ x: 83, y: 32 }, [{ x: 82, y: 29.5 }, { x: 91, y: 26 }, { x: 91, y: 42 }], cfg);
   const inBox = shotRate(() => inScene(config));
   const outside = shotRate(() => outScene(config));
-  assert.ok(inBox > outside + 0.15, `in box ${inBox.toFixed(2)} vs outside ${outside.toFixed(2)}`);
+  // Pressed from distance (a defender on the shooter, two more goal-side) a long shot stays occasional; the box
+  // chance is taken far more often (distance shooting with time and technique is `longBonus`, tested below).
+  assert.ok(inBox > 2 * outside && inBox > outside + 0.1, `in box ${inBox.toFixed(2)} vs outside ${outside.toFixed(2)}`);
   assert.ok(outside < 0.1, `speculative long shots stay rare (${outside.toFixed(2)})`);
 
   const old = withoutBoxWeights();
   const oldInBox = shotRate(() => inScene(old));
   const oldOutside = shotRate(() => outScene(old));
   assert.ok(inBox >= oldInBox, `in-box rate up (${oldInBox.toFixed(2)} -> ${inBox.toFixed(2)})`);
-  assert.ok(outside <= oldOutside, `long-range rate down (${oldOutside.toFixed(2)} -> ${outside.toFixed(2)})`);
+  // Distance shooting is a deliberate option now (`longBonus`): without the shot weights it would never happen.
+  assert.ok(outside >= oldOutside, `long-range rate comes from the long-range bonus (${oldOutside.toFixed(2)} -> ${outside.toFixed(2)})`);
 });
 
 test('a free carrier inside the box with a clear lane gets a shot utility that beats holding the ball, and shoots more often', () => {

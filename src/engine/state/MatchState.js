@@ -324,6 +324,7 @@ export class MatchState {
         supportPlayer: [...t.supportPlayer],
         supportX: [num(t.supportX[0], 'team.supportX'), num(t.supportX[1], 'team.supportX')],
         supportY: [num(t.supportY[0], 'team.supportY'), num(t.supportY[1], 'team.supportY')],
+        boxPlayer: [...t.boxPlayer],
         subWindows: t.subWindows,
         inSubWindow: t.inSubWindow,
         forcedDecision: t.forcedDecision,
@@ -448,6 +449,7 @@ export class MatchState {
       team.supportPlayer = t.supportPlayer ? [...t.supportPlayer] : [-1, -1];
       team.supportX = t.supportX ? [...t.supportX] : [0, 0];
       team.supportY = t.supportY ? [...t.supportY] : [0, 0];
+      team.boxPlayer = t.boxPlayer ? [...t.boxPlayer] : [-1, -1, -1, -1];
       team.subWindows = t.subWindows ?? 0;
       team.inSubWindow = t.inSubWindow ?? false;
       team.forcedDecision = t.forcedDecision;

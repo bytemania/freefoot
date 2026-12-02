@@ -120,6 +120,9 @@
                 },
                 "longRangeSkill": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "longBonus": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [
@@ -1699,6 +1702,9 @@
         },
         "transitionTicks": {
           "$ref": "#/$defs/coefficient"
+        },
+        "runFromWinger": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
@@ -1818,6 +1824,82 @@
       ],
       "additionalProperties": false,
       "description": "Goal-side marking and screening (decisions/CarrierDecision.js); optional"
+    },
+    "attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boxAlong",
+        "depthSpot",
+        "depthNear",
+        "depthFar",
+        "depthEdge",
+        "latNear",
+        "latFar",
+        "latEdge",
+        "maxAssignDist",
+        "roleCostBox",
+        "roleCostEdge",
+        "keepM",
+        "evadeRadius",
+        "evadePeriod",
+        "evadeCheck",
+        "evadeShort",
+        "evadeSpin"
+      ],
+      "properties": {
+        "boxAlong": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthSpot": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthNear": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthFar": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthEdge": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "latNear": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "latFar": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "latEdge": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "maxAssignDist": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "roleCostBox": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "roleCostEdge": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "keepM": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeRadius": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadePeriod": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeCheck": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeShort": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeSpin": {
+          "$ref": "#/$defs/coefficient"
+        }
+      }
     }
   },
   "required": [

@@ -57,6 +57,7 @@ export function decideOffBall(state, p) {
   if (owner.team === team) {
     const ob = state.k.weights.offBall;
     const role = ob === undefined ? '' : slotRole(state, p);
+    if (p.pendingAction !== ACTION.RUN && boxSlotRun(state, p, owner)) return;
     if (role === 'FB' && overlapRun(state, p, owner, ob)) return;
     if (role === 'W' && wideChannel(state, p, owner, ob)) return;
     if (role === 'ST' && diagonalRun(state, p, owner, ob)) return;
@@ -185,7 +186,8 @@ function wideChannel(state, p, owner, ob) {
  */
 function diagonalRun(state, p, owner, ob) {
   const ownerAlong = along(state, p.team, owner.x);
-  if (slotRole(state, owner) !== 'MF' || ownerAlong < ob.runAlong || ownerAlong > ob.overlapAlong) return false;
+  const ownerRole = slotRole(state, owner);
+  if ((ownerRole !== 'MF' && !(ownerRole === 'W' && (ob.runFromWinger ?? 0) > 0)) || ownerAlong < ob.runAlong || ownerAlong > ob.overlapAlong) return false;
   if (otherRunner(state, p)) return false; // one runner in behind at a time
   const pressure = 1 - Math.min(1, nearestOpponent(state, owner.team, owner.x, owner.y) / state.k.weights.decision.features.pressureDist);
   if (pressure > ob.runPressureMax) return false;
@@ -435,6 +437,131 @@ export function updateSupportSpots(state, team) {
       taken = best;
     }
   }
+}
+
+/** Box slots of the attack plan, in assignment order: penalty spot, near post, far post, cut-back edge. */
+const BOX_SLOTS = 4;
+
+/**
+ * Where box slot `k` is for `team`, in pitch metres, given the ball (the near post is the ball's side). Every slot
+ * sits outside the six-yard box (`attack.depth*` from the goal line) and onside (no deeper than the offside line).
+ * @param {import('../state/MatchState.js').MatchState} state
+ * @param {number} team
+ * @param {number} k
+ * @param {number} line offside line, own frame
+ * @returns {{x: number, y: number}}
+ */
+function boxSlot(state, team, k, line) {
+  const a = state.k.weights.attack;
+  const side = state.ball.y >= GOAL_Y ? 1 : -1;
+  const depth = k === 0 ? a.depthSpot : k === 1 ? a.depthNear : k === 2 ? a.depthFar : a.depthEdge;
+  const lateral = k === 0 ? 0 : k === 1 ? a.latNear : k === 2 ? -a.latFar : a.latEdge;
+  const want = PITCH_LENGTH - depth;
+  const cap = line - state.k.weights.offBall.runOnsideGap;
+  return { x: xAlong(state, team, want < cap ? want : cap), y: GOAL_Y + side * lateral };
+}
+
+/**
+ * The attack plan's box slots (every `support.cadenceTicks`, after the support spots): once the ball is past
+ * `attack.boxAlong`, each of the four slots goes to one attacker, so two players never attack the same patch of the
+ * box. Midfielders, wingers and strikers are eligible, except the carrier, the support-spot holders and a runner in
+ * behind; each slot takes the nearest, plus a role cost (`attack.roleCost*`: the spot and the posts favour forwards,
+ * the cut-back edge a midfielder), and a holder keeps their slot against a rival up to `attack.keepM` metres nearer.
+ * Off (`attack.boxAlong` 0) nobody holds a slot.
+ * @param {import('../state/MatchState.js').MatchState} state
+ * @param {number} team
+ */
+export function updateBoxSlots(state, team) {
+  const a = state.k.weights.attack;
+  const ts = state.teams[team];
+  const prev = ts.boxPlayer;
+  const owner = state.ball.owner;
+  const off = a === undefined || a.boxAlong <= 0 || owner < 0 || state.players[owner].team !== team || !isAttackingPhase(ts.phase) || along(state, team, state.players[owner].x) < a.boxAlong;
+  if (off) {
+    prev[0] = prev[1] = prev[2] = prev[3] = -1;
+    return;
+  }
+  const line = offsideSecond(state, team);
+  const was = [prev[0], prev[1], prev[2], prev[3]];
+  prev[0] = prev[1] = prev[2] = prev[3] = -1;
+  for (let k = 0; k < BOX_SLOTS; k++) {
+    const at = boxSlot(state, team, k, line);
+    let best = -1;
+    let bestC = a.maxAssignDist;
+    for (const i of state.onPitchList) {
+      const q = state.players[i];
+      if (q.team !== team || i === owner || q.isKeeper === 1 || q.pendingAction === ACTION.RUN) continue;
+      if (i === ts.supportPlayer[0] || i === ts.supportPlayer[1] || i === prev[0] || i === prev[1] || i === prev[2]) continue;
+      const role = slotRole(state, q);
+      if (role !== 'MF' && role !== 'W' && role !== 'ST') continue;
+      let c = hyp(q.x - at.x, q.y - at.y);
+      if (k === 3) c += role === 'MF' ? 0 : a.roleCostEdge;
+      else c += role === 'MF' ? a.roleCostBox : 0;
+      if (i === was[k]) c -= a.keepM;
+      if (c < bestC || (c === bestC && best >= 0 && i < best)) {
+        bestC = c;
+        best = i;
+      }
+    }
+    prev[k] = best;
+  }
+}
+
+/**
+ * A box-slot holder attacks their slot. Marked (an opponent within `attack.evadeRadius`), they lose the marker by a
+ * double movement on a fixed rhythm (`attack.evadePeriod` ticks, offset by player index; no random draw): the first
+ * `attack.evadeCheck` share of it they show short toward the ball, the rest they spin `attack.evadeSpin` metres to
+ * the marker's blind side, across the line from the ball.
+ * @param {import('../state/MatchState.js').MatchState} state
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} p
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} owner
+ * @returns {boolean} whether `p` holds a slot (and the intent is set)
+ */
+function boxSlotRun(state, p, owner) {
+  const ts = state.teams[p.team];
+  let k = 0;
+  while (k < BOX_SLOTS && ts.boxPlayer[k] !== p.index) k++;
+  if (k === BOX_SLOTS) return false;
+  const a = state.k.weights.attack;
+  const at = boxSlot(state, p.team, k, offsideSecond(state, p.team));
+  let tx = at.x;
+  let ty = at.y;
+  // The marker: the nearest opponent outfield player within evadeRadius of the slot holder.
+  let m = null;
+  let md = a.evadeRadius;
+  for (const i of state.onPitchList) {
+    const q = state.players[i];
+    if (q.team === p.team || q.isKeeper === 1) continue;
+    const d = hyp(q.x - p.x, q.y - p.y);
+    if (d < md) {
+      md = d;
+      m = q;
+    }
+  }
+  if (m !== null) {
+    const bx = owner.x - at.x;
+    const by = owner.y - at.y;
+    const bl = Math.sqrt(bx * bx + by * by) || 1;
+    const ux = bx / bl;
+    const uy = by / bl;
+    const period = a.evadePeriod;
+    const phase = (state.tick + p.index * 13) % period;
+    if (phase < a.evadeCheck * period) {
+      tx += ux * a.evadeShort;
+      ty += uy * a.evadeShort;
+    } else {
+      // Perpendicular to the ball line, on the side away from the marker.
+      const side = (at.x - m.x) * -uy + (at.y - m.y) * ux >= 0 ? 1 : -1;
+      tx += -uy * side * a.evadeSpin;
+      ty += ux * side * a.evadeSpin;
+    }
+    tx = tx < 0.5 ? 0.5 : tx > PITCH_LENGTH - 0.5 ? PITCH_LENGTH - 0.5 : tx;
+    ty = ty < 0.5 ? 0.5 : ty > PITCH_WIDTH - 0.5 ? PITCH_WIDTH - 0.5 : ty;
+  }
+  p.pendingAction = ACTION.SUPPORT;
+  p.px = tx;
+  p.py = ty;
+  return true;
 }
 
 /**

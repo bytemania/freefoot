@@ -19,7 +19,7 @@ import { dribbleOutcome } from '../resolve/duels.js';
 import { n } from '../resolve/passing.js';
 import { xg as xgModel } from '../xg/ShotModels.js';
 import { giveBall, launchPass, launchShot, launchClearance } from './Actions.js';
-import { decideOffBall, updateSupportSpots } from './OffBallDecision.js';
+import { decideOffBall, updateBoxSlots, updateSupportSpots } from './OffBallDecision.js';
 import { PHASE_EVERY, isAttackingPhase, updatePhases } from '../tactics/Phase.js';
 import {
   ACTION, COS30, COS35, SIN35, GOAL_Y, HALF_GOAL, hyp, along, attackGoalX, inAttackingBox, nearestOpponent, nearest,
@@ -59,6 +59,8 @@ export function runDecisions(state) {
   if (state.tick % cadence === 0) {
     updateSupportSpots(state, 0);
     updateSupportSpots(state, 1);
+    updateBoxSlots(state, 0);
+    updateBoxSlots(state, 1);
   }
   updateDefensiveLines(state);
   const carrier = state.ball.owner;
@@ -445,6 +447,9 @@ export function shotUtility(state, p, pressure) {
     const raw = (n(getEffectiveAttribute(p, 'technique', state.k)) + n(getEffectiveAttribute(p, 'finishing', state.k))) / 2;
     const skill = raw < 0 ? 0 : raw > 1 ? 1 : raw;
     score -= w.longRange * (1 - (w.longRangeSkill ?? 0) * (1 - pressure) * skill);
+    // A shot from distance is a real option for a player with time and technique (`longBonus`, half of it for
+    // anybody): about a third of top-league shots come from outside the box.
+    score += (w.longBonus ?? 0) * (0.5 + 0.5 * (1 - pressure) * skill);
   }
   return { score, xg: est, cone, inBox, oneOnOne };
 }
