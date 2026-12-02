@@ -6,6 +6,7 @@
  */
 import { deriveEffectiveFamiliarity } from '../../engine/tactics/Familiarity.js';
 import { matchMinuteLabel } from '../../shared/matchMinute.js';
+import { buildTacticalMaps } from './TacticalMaps.js';
 
 const KEY_EVENT_TYPES = new Set(['GOAL', 'YELLOW_CARD', 'RED_CARD', 'VAR_DECISION', 'SUBSTITUTION', 'FORMATION_CHANGE']);
 
@@ -75,6 +76,7 @@ const KEY_EVENT_TYPES = new Set(['GOAL', 'YELLOW_CARD', 'RED_CARD', 'VAR_DECISIO
  * @property {ReportPlayerEntry[]} players
  * @property {{home: string, away: string}} formationIds kick-off formations, for `ReportPlayerEntry.slot`
  * @property {{plans: PlanProgressionEntry[], deltas: import('./TacticalFamiliarityStore.js').FamiliarityDeltas} | null} familiarity
+ * @property {import('./TacticalMaps.js').TacticalMaps} [tacticalMaps] absent on reports saved before it existed; passing networks and defensive hulls
  */
 
 /** @param {number} v */
@@ -342,5 +344,6 @@ export function buildMatchReport({ input, result, config }) {
     players,
     formationIds: { home: input.home.formationId, away: input.away.formationId },
     familiarity,
+    tacticalMaps: buildTacticalMaps(events, players),
   });
 }

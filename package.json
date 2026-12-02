@@ -22,6 +22,8 @@
     "calibrate": "npm run build:config && node scripts/calibrate.mjs",
     "calibrate:fast-sim": "npm run build:config && node scripts/calibrate-fast-sim.mjs",
     "calibrate:instructions": "npm run build:config && node scripts/calibrate-instructions.mjs",
+    "check:poisson": "npm run build:config && node scripts/check-poisson.mjs",
+    "check:tactical-maps": "npm run build:config && node scripts/check-tactical-maps.mjs",
     "calibrate:legacy": "npm run build:config && node src/calibration/run.js",
     "benchmarks": "node scripts/fetch-league-benchmarks.mjs",
     "repro": "node scripts/repro.mjs",

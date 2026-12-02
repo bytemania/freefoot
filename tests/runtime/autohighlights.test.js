@@ -311,7 +311,8 @@ test('Auto Highlights: every goal comes with 5-10 s of 1x build-up (the pre-roll
         preRolls++;
         // A pre-roll rewinds the picture by up to preRollTicks, never past what was already shown at 1x.
         assert.ok(tick < ctrl.engine.tick && ctrl.engine.tick - tick <= AH.preRollTicks, `seed ${seed}: pre-roll from ${tick} to ${ctrl.engine.tick}`);
-        shown = tick;
+        // The pre-roll's first frame is itself shown at 1x: count it below.
+        shown = tick - 1;
       }
       inPreRoll = frame.preRoll;
       const at1x = frame.preRoll || frame.autoPacing === 'WATCH';

@@ -370,6 +370,16 @@ matchReport:
   colInjury: "Injury"
   nextMatchNote: "Squad resets fresh next match; tactics and familiarity carry over."
   nextMatch: "Next match"
+  tabMaps: "Tactical maps"
+  passingNetwork: "Passing network"
+  defensiveHulls: "Defensive hulls"
+  centrality: "Centrality"
+  passRate: "Pass completion"
+  networkNote: "Nodes at average pass/receive positions; lines for pairs with {n}+ passes."
+  hullsNote: "Where each outfield player won the ball back (core recoveries, outliers dropped)."
+  attackRight: "Attacking left to right."
+  mapsEmpty: "Not enough data for this map."
+  mapsUnavailable: "Tactical maps are not available for this match."
 # Career Mode Phase 2A (docs/designs/career_mode_phase2.md).
 career:
   entryBtn: "Career Mode"
