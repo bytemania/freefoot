@@ -39,6 +39,7 @@ export const ACTION_NAMES = Object.freeze({
   [ACTION.RECEIVE]: 'RECEIVE',
   [ACTION.KEEPER]: 'GK_SET',
   [ACTION.RUN]: 'RUN',
+  [ACTION.ARRIVE]: 'ARRIVE',
 });
 
 /**

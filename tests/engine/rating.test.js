@@ -157,7 +157,7 @@ test('individual morale moves with the player’s own actions, tempered by compo
 });
 
 test('a full match: every rating stays in 0-10, morale in 0-100, both copied into the RenderSnapshot and kept by save/restore', () => {
-  const engine = MatchEngine.create(sampleInput(2), config);
+  const engine = MatchEngine.create(sampleInput(3), config);
   // Each step stops at half-time (and at a forced decision for the human home side: answer it with no
   // substitution), so play on until the whistle.
   for (let i = 0; i < 10; i++) {

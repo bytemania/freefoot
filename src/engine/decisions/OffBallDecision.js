@@ -18,6 +18,28 @@ const RING_X = [1, 0.7071067811865476, 0, -0.7071067811865476, -1, -0.7071067811
 const RING_Y = [0, 0.7071067811865476, 1, 0.7071067811865476, 0, -0.7071067811865476, -1, -0.7071067811865476];
 
 /**
+ * The second line (`attack.mfPushAlong` > 0): once the ball is past that point, a midfielder with nothing else to do
+ * steps up to `attack.mfTrail` m behind the ball (never dropping back), on its own channel, ready to arrive for the
+ * lay-off or the second ball.
+ * @param {import('../state/MatchState.js').MatchState} state
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} p
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} owner
+ * @returns {boolean}
+ */
+function secondLine(state, p, owner) {
+  const a = state.k.weights.attack;
+  if (a === undefined || a.mfPushAlong <= 0) return false;
+  const ownerAlong = along(state, p.team, owner.x);
+  if (ownerAlong < a.mfPushAlong) return false;
+  const want = ownerAlong - a.mfTrail;
+  if (want <= along(state, p.team, p.x)) return false;
+  p.pendingAction = ACTION.ARRIVE;
+  p.px = xAlong(state, p.team, want);
+  p.py = p.ty;
+  return true;
+}
+
+/**
  * @param {import('../state/MatchState.js').MatchState} state
  * @param {import('../state/PlayerMatchState.js').PlayerMatchState} p
  */
@@ -61,6 +83,7 @@ export function decideOffBall(state, p) {
     if (role === 'FB' && overlapRun(state, p, owner, ob)) return;
     if (role === 'W' && wideChannel(state, p, owner, ob)) return;
     if (role === 'ST' && diagonalRun(state, p, owner, ob)) return;
+    if (role === 'MF' && secondLine(state, p, owner)) return;
     if (p.cold.role === 'CB' || p.cold.role === 'FB') p.pendingAction = ACTION.HOLD;
     else supportRun(state, p);
     return;

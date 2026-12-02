@@ -123,6 +123,12 @@
                 },
                 "longBonus": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "coneMul": {
+                  "$ref": "#/$defs/coefficient"
+                },
+                "longMF": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [
@@ -599,6 +605,9 @@
           "$ref": "#/$defs/coefficient"
         },
         "r2": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "skillAcc": {
           "$ref": "#/$defs/coefficient"
         }
       },
@@ -1813,6 +1822,12 @@
         },
         "goalCentreWeight": {
           "$ref": "#/$defs/coefficient"
+        },
+        "pressGoalDist": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "pressGoalGap": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
@@ -1851,7 +1866,11 @@
         "bylineAlong",
         "meetPoint",
         "meetSpeed",
-        "meetGoalGap"
+        "meetGoalGap",
+        "edgePass",
+        "mfPushAlong",
+        "mfTrail",
+        "arriveFraction"
       ],
       "properties": {
         "boxAlong": {
@@ -1921,6 +1940,18 @@
           "$ref": "#/$defs/coefficient"
         },
         "meetGoalGap": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "edgePass": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "mfPushAlong": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "mfTrail": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "arriveFraction": {
           "$ref": "#/$defs/coefficient"
         }
       }

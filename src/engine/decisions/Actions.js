@@ -389,7 +389,7 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
   }
   const vAim = header ? s.headS0 + s.headS1 * nSkill : s.s0 + s.s1 * nSkill;
   const pressure = penalty ? 0 : pressureAt(state, team, p.x, p.y, k.decision.features.pressureDist);
-  shotPlacement(skill, getEffectiveAttribute(p, 'composure', state.k), pressure, aimY, aimZ, vAim, k, nextFloat(state.rng), nextFloat(state.rng), placeOut, k.morale.shotRadius * p.moraleLevel * (penalty ? 1 : 0.5 + pressure), distance, penalty ? k.penalty.r0 : s.r0);
+  shotPlacement(skill, getEffectiveAttribute(p, 'composure', state.k), pressure, aimY, aimZ, vAim, k, nextFloat(state.rng), nextFloat(state.rng), placeOut, k.morale.shotRadius * p.moraleLevel * (penalty ? 1 : 0.5 + pressure), distance, penalty ? k.penalty.r0 : s.r0, penalty ? 0.5 : (s.skillAcc ?? 0.5));
   const goalY = placeOut.goalY;
   const goalZ = placeOut.goalZ;
   const vShot = placeOut.vShot;

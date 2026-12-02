@@ -33,7 +33,7 @@ decision:
       skill: {value: 0.45, initial: false}
     shot:
       xg: {value: 0.75, initial: false}
-      bias: {value: -0.4, initial: false}
+      bias: {value: 0.12, initial: false}
       # Shot propensity by location (CarrierDecision.js shotUtility): inside the
       # opponent's box +box x xG (good chances are taken decisively, tight angles
       # are not), +clearLane with an empty shooting cone, +oneOnOne with no
@@ -41,6 +41,8 @@ decision:
       # longRangeSkill x space x technique/finishing; then +longBonus x (0.5 + 0.5 x space x technique/finishing),
       # so about a third of shots come from distance, as in the top leagues, mostly by players with time and skill.
       box: {value: 1.2, initial: false}
+      longMF: {value: 0.4, initial: false}  # extra outside-the-box shot score for a midfielder
+      coneMul: {value: 0, initial: false}  # share of the xG defender term the shooter weighs (1 = all)
       clearLane: {value: 0.03, initial: false}
       oneOnOne: {value: 0.05, initial: false}
       # +boxFree x (1 - pressure) in the box with an empty shooting cone: a free carrier with a clear lane
@@ -48,7 +50,7 @@ decision:
       boxFree: {value: 0.4, initial: false}
       longRange: {value: 0.1, initial: false}
       longRangeSkill: {value: 0.8, initial: false}
-      longBonus: {value: 1.1, initial: false}
+      longBonus: {value: 0.3, initial: false}
     cross:
       wideZone: {value: 0.6, initial: false}
       boxMates: {value: 0.75, initial: false}
@@ -123,7 +125,7 @@ tackle:
   bookedAttempt: {value: 0.7, initial: false}  # tackle attempt multiplier for a booked player
   bookedFoul: {value: -1.0, initial: false}  # foul logit offset for a booked player
   boxAttempt: {value: 0.6, initial: false}  # tackle attempt multiplier inside own box
-  boxFoul: {value: -1.2, initial: false}  # foul logit offset inside own box
+  boxFoul: {value: -0.3, initial: false}  # foul logit offset inside own box
   looseP: {value: 0.25, initial: false}  # a won tackle pokes the ball loose
   k0: {value: 0.4, initial: false}
   k1: {value: 1.8, initial: false}
@@ -147,10 +149,11 @@ aerial:
   radius: {value: 2.5, initial: true}
 
 shot:
-  r2: {value: 0.8, initial: false}  # error radius growth per 11 m beyond the penalty spot
+  r2: {value: 1.4, initial: false}  # error radius growth per 11 m beyond the penalty spot
   blockBehindP: {value: 0.5, initial: false}  # a blocked shot carries on wide of goal
-  r0: {value: 3.0, initial: false}
+  r0: {value: 2.5, initial: false}
   r1: {value: 0.8, initial: false}
+  skillAcc: {value: 0.95, initial: false}  # share of the error radius a top finisher removes
   postWidth: {value: 0.12, initial: true}
   thetaFar: {value: 0.35, initial: true}
   aimZ: {value: 0.5, initial: true}
@@ -229,7 +232,7 @@ contest:
   bodyGraceTicks: {value: 6, initial: true}
   bodyKeep: {value: 0.45, initial: false}
   bodyScatter: {value: 0.9, initial: false}
-  shotBodyP: {value: 0.72, initial: false}
+  shotBodyP: {value: 0.45, initial: false}
   # Contested reception (resolve/contacts.js contestReception): the nearest outfield opponent within receiveRadius m
   # of an arriving pass challenges for it (0 = off): sigmoid(receiveC0 + receiveC1 (positioning - receiver firstTouch)
   # + receiveGoalSide when goal-side). Won in the defender's own box it is cleared, elsewhere intercepted.
@@ -375,6 +378,8 @@ goalSide:
   screenRadius: {value: 6, initial: false}       # a holding CB / FB drops goal-side of an attacker this close who has got behind its anchor (0 = off)
   screenGap: {value: 1.5, initial: false}        # and stands this far from that attacker toward its own goal
   goalCentreWeight: {value: 0.3, initial: false}  # 0 = straight back toward the own goal line, 1 = straight at the goal centre
+  pressGoalDist: {value: 25, initial: false}    # within this many m of its own goal a presser closes down goal-side (0 = off)
+  pressGoalGap: {value: 1.2, initial: false}    # ... standing this far from the ball toward the goal centre
 
 # One runner (RUN, at runFraction of top speed) per team at a time.
 # Out of possession the shape slides compactShift of the way toward the ball's width.
@@ -412,6 +417,10 @@ attack:
   # Through balls (Actions.js meetPoint). meetPoint 1: the ball is played to where it meets the runner along his line
   # at meetSpeed m/s, stopping meetGoalGap m short of the goal line; values in (0, 1] blend from the old lead (0) to
   # that point. Tried and removed: a once-per-possession corridor plan (every setting cost goals and crosses).
+  mfPushAlong: {value: 55, initial: false}  # past this along, idle midfielders step up to mfTrail m behind the ball (0 = off)
+  mfTrail: {value: 5, initial: false}
+  arriveFraction: {value: 0.8, initial: false}  # share of top speed for that move
+  edgePass: {value: 0.15, initial: false}  # pass score bonus toward the cut-back edge holder (the arriving midfielder)
   meetPoint: {value: 0.5, initial: false}
   meetSpeed: {value: 6.5, initial: false}
   meetGoalGap: {value: 6, initial: false}

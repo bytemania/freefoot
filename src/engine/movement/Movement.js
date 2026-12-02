@@ -183,6 +183,7 @@ export function updateMovement(state, dt) {
     else if (a === ACTION.CHASE || a === ACTION.RECEIVE) want = top * m.chaseFraction; // going for the ball
     else if (a === ACTION.RUN) want = top * (k.weights.offBall?.runFraction ?? m.chaseFraction); // a run in behind or an overlap
     else if (a === ACTION.DRIBBLE) want = top * m.carryFraction;
+    else if (a === ACTION.ARRIVE && want < top * k.weights.attack.arriveFraction) want = top * k.weights.attack.arriveFraction; // a midfielder arriving
     if (dist < m.rArrive) want = Math.min(want, top * (dist / m.rArrive));
     if (want > top) want = top;
     // Desired velocity, then a bounded change toward it.

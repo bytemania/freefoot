@@ -171,13 +171,28 @@ export function applyIntent(state, p, carrier) {
     case ACTION.RECEIVE:
     case ACTION.KEEPER:
     case ACTION.RUN:
+    case ACTION.ARRIVE:
       p.tx = p.px;
       p.ty = p.py;
       break;
-    case ACTION.PRESS:
+    case ACTION.PRESS: {
       p.tx = b.x;
       p.ty = b.y;
+      // Near the own goal the presser closes the shooter down from the goal side: `pressGoalGap` m from the ball
+      // toward the goal centre, so the shot has to go through him (`goalSide.pressGoalDist`, 0 = off).
+      const gs = state.k.weights.goalSide;
+      if (gs !== undefined && gs.pressGoalDist > 0) {
+        const gx = state.attackDir(p.team) > 0 ? 0 : PITCH_LENGTH;
+        const dx = gx - b.x;
+        const dy = GOAL_Y - b.y;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        if (len < gs.pressGoalDist && len > gs.pressGoalGap) {
+          p.tx = b.x + (dx / len) * gs.pressGoalGap;
+          p.ty = b.y + (dy / len) * gs.pressGoalGap;
+        }
+      }
       break;
+    }
     case ACTION.CHASE:
       p.tx = b.x + b.vx * 0.5;
       p.ty = b.y + b.vy * 0.5;
@@ -315,6 +330,9 @@ export function passScore(state, p, r, line) {
   const margin = passInterceptMargin(state, p, ax, ay, shape.speed, shape.peak === 0);
   score += d.w.pass.tti * sigmoid(margin / d.tti.marginScale);
   score += d.w.pass.xt * (xT(along(state, team, ax), ay) - xT(along(state, team, p.x), p.y));
+  // The arriving midfielder: a lay-off to the cut-back edge holder (`attack.edgePass`).
+  const ea = k.attack;
+  if (ea !== undefined && ea.edgePass !== 0 && state.teams[team].boxPlayer[3] === r.index) score += ea.edgePass;
   if (looksOffside(state, p, r, line)) score -= d.offsidePenalty;
   return score;
 }
@@ -433,14 +451,18 @@ export function shotUtility(state, p, pressure) {
     if (along(state, team, q.x) > myAlong && Math.abs(q.y - p.y) < 8) between++;
   }
   const est = xgModel({ distance: dGoal, angle: angleToPosts(p.x, p.y, gx, GOAL_Y, HALF_GOAL), isHeader: false, defendersInCone: cone, assistType: 'none' }, state.config.xg.logistic);
+  // How much a body in the way puts the shooter off (`coneMul` of the model's defender term; 1 = all of it): real
+  // shooters go through a defender, and about a quarter of top-league shots are blocked.
+  const cm = w.coneMul ?? 1;
+  const seen = cm === 1 || cone === 0 ? est : xgModel({ distance: dGoal, angle: angleToPosts(p.x, p.y, gx, GOAL_Y, HALF_GOAL), isHeader: false, defendersInCone: cone * cm, assistType: 'none' }, state.config.xg.logistic);
   // Shot appetite: a flat bias inside shooting range; game state moves it (a side
   // protecting a lead shoots less, a side chasing the game more, increasingly as
   // the match goes on).
-  let score = w.bias + gameStateBias(state, team) + w.xg * est;
+  let score = w.bias + gameStateBias(state, team) + w.xg * seen;
   const inBox = inAttackingBox(state, team, p.x, p.y);
   const oneOnOne = inBox && between === 0;
   if (inBox) {
-    score += (w.box ?? 0) * est;
+    score += (w.box ?? 0) * seen;
     if (cone === 0) score += (w.clearLane ?? 0) + (w.boxFree ?? 0) * (1 - pressure);
     if (oneOnOne) score += w.oneOnOne ?? 0;
   } else if (w.longRange !== undefined) {
@@ -450,6 +472,8 @@ export function shotUtility(state, p, pressure) {
     // A shot from distance is a real option for a player with time and technique (`longBonus`, half of it for
     // anybody): about a third of top-league shots come from outside the box.
     score += (w.longBonus ?? 0) * (0.5 + 0.5 * (1 - pressure) * skill);
+    // Midfielders arriving from deep take on the shot from the edge (`longMF`).
+    if (p.cold.role === 'MF') score += w.longMF ?? 0;
   }
   return { score, xg: est, cone, inBox, oneOnOne };
 }
