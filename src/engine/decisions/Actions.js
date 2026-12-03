@@ -612,6 +612,26 @@ export function executeRestartAction(state, takerIdx, kind, direct) {
     launchShot(state, p, { freeKick: true });
     return;
   }
+  // Short corner (`setPieces.shortCornerP`): played to the nearest team-mate outside the box, within
+  // `shortCornerDist`, who builds the attack from there; otherwise the delivery below.
+  const spw = state.k.weights.setPieces;
+  if (kind === 'CORNER' && (spw.shortCornerP ?? 0) > 0 && nextFloat(state.rng) < spw.shortCornerP) {
+    let mate = -1;
+    let best = (spw.shortCornerDist ?? 25) * (spw.shortCornerDist ?? 25);
+    for (const i of state.onPitchList) {
+      const q = state.players[i];
+      if (q.team !== team || i === takerIdx || q.isKeeper === 1 || inAttackingBox(state, team, q.x, q.y)) continue;
+      const d2 = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+      if (d2 < best) {
+        best = d2;
+        mate = i;
+      }
+    }
+    if (mate >= 0) {
+      launchPass(state, p, mate, 'SHORT', kind);
+      return;
+    }
+  }
   if (kind === 'CORNER' || (kind === 'FREE_KICK' && along(state, team, p.x) > 70 && toGoal > wideFkDist)) {
     // Delivery into the box: the best-placed team-mate, or the penalty spot.
     let target = -1;

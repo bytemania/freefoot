@@ -483,6 +483,8 @@ setPieces:
   targetNoise: {value: 6, initial: false}  # + up to this many attribute points at random (0 = always the best)
   boxFinishing: {value: 0.5, initial: false}  # corner box places: ranked by jumpingReach + this x finishing
   cbUp: {value: 4, initial: false}  # + this for a centre-back (they go up for corners)
+  shortCornerP: {value: 0.2, initial: false}  # share of corners played short (Big-5 ~0.15-0.2)
+  shortCornerDist: {value: 25, initial: false}  # m: the short option must be this close to the taker
 
 # Morale and momentum (src/engine/morale/Morale.js). Morale is 0-100, 75 neutral; a
 # player's level is 0 at `neutral`, +1 at `highRef`, -1 at `lowRef` (clamped to

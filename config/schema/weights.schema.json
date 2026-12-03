@@ -1367,6 +1367,12 @@
         },
         "cbUp": {
           "$ref": "#/$defs/coefficient"
+        },
+        "shortCornerP": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "shortCornerDist": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
