@@ -120,6 +120,18 @@
                 },
                 "longRangeSkill": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "longBonus": {
+                  "$ref": "#/$defs/coefficient"
+                },
+                "coneMul": {
+                  "$ref": "#/$defs/coefficient"
+                },
+                "longMF": {
+                  "$ref": "#/$defs/coefficient"
+                },
+                "wingShot": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [
@@ -596,6 +608,9 @@
           "$ref": "#/$defs/coefficient"
         },
         "r2": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "skillAcc": {
           "$ref": "#/$defs/coefficient"
         }
       },
@@ -1322,6 +1337,18 @@
         },
         "wideFkDist": {
           "$ref": "#/$defs/coefficient"
+        },
+        "targetFinishing": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "targetNoise": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "boxFinishing": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "cbUp": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
@@ -1699,6 +1726,9 @@
         },
         "transitionTicks": {
           "$ref": "#/$defs/coefficient"
+        },
+        "runFromWinger": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
@@ -1807,6 +1837,12 @@
         },
         "goalCentreWeight": {
           "$ref": "#/$defs/coefficient"
+        },
+        "pressGoalDist": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "pressGoalGap": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
@@ -1818,6 +1854,122 @@
       ],
       "additionalProperties": false,
       "description": "Goal-side marking and screening (decisions/CarrierDecision.js); optional"
+    },
+    "attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boxAlong",
+        "depthSpot",
+        "depthNear",
+        "depthFar",
+        "depthEdge",
+        "latNear",
+        "latFar",
+        "latEdge",
+        "maxAssignDist",
+        "roleCostBox",
+        "roleCostEdge",
+        "keepM",
+        "evadeRadius",
+        "evadePeriod",
+        "evadeCheck",
+        "evadeShort",
+        "evadeSpin",
+        "crossToSlot",
+        "cutbackLane",
+        "bylineAlong",
+        "meetPoint",
+        "meetSpeed",
+        "meetGoalGap",
+        "edgePass",
+        "mfPushAlong",
+        "mfTrail",
+        "arriveFraction"
+      ],
+      "properties": {
+        "boxAlong": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthSpot": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthNear": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthFar": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "depthEdge": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "latNear": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "latFar": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "latEdge": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "maxAssignDist": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "roleCostBox": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "roleCostEdge": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "keepM": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeRadius": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadePeriod": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeCheck": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeShort": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "evadeSpin": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "crossToSlot": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "cutbackLane": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "bylineAlong": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "meetPoint": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "meetSpeed": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "meetGoalGap": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "edgePass": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "mfPushAlong": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "mfTrail": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "arriveFraction": {
+          "$ref": "#/$defs/coefficient"
+        }
+      }
     }
   },
   "required": [

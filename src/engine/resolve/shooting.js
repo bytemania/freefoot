@@ -26,11 +26,12 @@ const GOAL_HEIGHT = 2.44;
  * @param {number} [steady] fractional cut of the error radius (the shooter's morale; negative widens it)
  * @param {number} [distance] metres from goal (11 = the penalty spot, the reference)
  * @param {number} [r0] base error radius (default `k.shot.r0`; a penalty passes `k.penalty.r0`)
+ * @param {number} [skillAcc] share of the radius a top finisher removes (default `k.shot.skillAcc`, else 0.5; a penalty passes 0.5)
  */
-export function shotPlacement(finishing, composure, pressure, aimY, aimZ, vAim, k, uY, uZ, out, steady = 0, distance = 11, r0 = k.shot.r0) {
+export function shotPlacement(finishing, composure, pressure, aimY, aimZ, vAim, k, uY, uZ, out, steady = 0, distance = 11, r0 = k.shot.r0, skillAcc = k.shot.skillAcc ?? 0.5) {
   const s = k.shot;
   const far = 1 + (s.r2 * (distance - 11)) / 11;
-  const r = r0 * (1 - 0.5 * n(finishing)) * (1 + s.r1 * pressure) * (1 - 0.3 * n(composure)) * (1 - steady) * (far < 0.5 ? 0.5 : far);
+  const r = r0 * (1 - skillAcc * n(finishing)) * (1 + s.r1 * pressure) * (1 - 0.3 * n(composure)) * (1 - steady) * (far < 0.5 ? 0.5 : far);
   const y = aimY + (uY * 2 - 1) * r;
   let z = aimZ + (uZ * 2 - 1) * r;
   if (z < 0) z = 0;

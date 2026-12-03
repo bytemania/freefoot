@@ -488,6 +488,7 @@ function positionCornerOrWideFk(state, r, assigned) {
   const dir = state.attackDir(attTeam);
   const nearSign = r.y < GOAL_Y ? -1 : 1;
 
+  const spw = state.k.weights.setPieces;
   /** @type {{idx: number, aerial: number, pace: number, role: string}[]} */
   const attackers = [];
   /** @type {{idx: number, def: number, pace: number, role: string}[]} */
@@ -497,7 +498,7 @@ function positionCornerOrWideFk(state, r, assigned) {
     if (i === r.taker || q.isKeeper === 1) continue;
     const pace = getEffectiveAttribute(q, 'pace', state.k);
     if (q.team === attTeam) {
-      const aerial = getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'finishing', state.k) * 0.5;
+      const aerial = getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'finishing', state.k) * (spw.boxFinishing ?? 0.5) + (q.cold.role === 'CB' ? spw.cbUp ?? 0 : 0);
       attackers.push({ idx: i, aerial, pace, role: q.cold.role });
     } else if (q.team === defTeam) {
       const def = getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'marking', state.k) * 0.6;

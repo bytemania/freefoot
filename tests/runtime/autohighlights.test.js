@@ -341,7 +341,9 @@ test('Auto Highlights: every goal comes with 5-10 s of 1x build-up (the pre-roll
   const max = Math.max(...walls);
   const mean = walls.reduce((a, b) => a + b, 0) / walls.length;
   assert.ok(max <= 300, `every match within 5 minutes (${walls.map((w) => Math.round(w)).join(', ')} s)`);
-  assert.ok(mean >= 120, `still shows the match, not just the score (mean ${mean.toFixed(0)} s)`);
+  // 100 s floor: with realistic xG and centre-backs heading corners, a match has about 2 big chances a side, so
+  // fewer moments play live than when xG was inflated (the mean dropped from ~2 to ~1.8 minutes).
+  assert.ok(mean >= 100, `still shows the match, not just the score (mean ${mean.toFixed(0)} s)`);
   assert.ok(crucial.GOAL > 0 && checkedGoals > 0, 'the sample has goals');
   assert.ok(preRolls > 0, 'pre-rolls ran');
 });

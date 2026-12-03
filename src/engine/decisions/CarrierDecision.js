@@ -18,8 +18,8 @@ import { zoneOf } from '../events/MatchEvent.js';
 import { dribbleOutcome } from '../resolve/duels.js';
 import { n } from '../resolve/passing.js';
 import { xg as xgModel } from '../xg/ShotModels.js';
-import { giveBall, launchPass, launchShot, launchClearance } from './Actions.js';
-import { decideOffBall, updateSupportSpots } from './OffBallDecision.js';
+import { giveBall, launchPass, meetPoint, launchShot, launchClearance } from './Actions.js';
+import { decideOffBall, updateBoxSlots, updateSupportSpots } from './OffBallDecision.js';
 import { PHASE_EVERY, isAttackingPhase, updatePhases } from '../tactics/Phase.js';
 import {
   ACTION, COS30, COS35, SIN35, GOAL_Y, HALF_GOAL, hyp, along, attackGoalX, inAttackingBox, nearestOpponent, nearest,
@@ -59,6 +59,8 @@ export function runDecisions(state) {
   if (state.tick % cadence === 0) {
     updateSupportSpots(state, 0);
     updateSupportSpots(state, 1);
+    updateBoxSlots(state, 0);
+    updateBoxSlots(state, 1);
   }
   updateDefensiveLines(state);
   const carrier = state.ball.owner;
@@ -169,13 +171,28 @@ export function applyIntent(state, p, carrier) {
     case ACTION.RECEIVE:
     case ACTION.KEEPER:
     case ACTION.RUN:
+    case ACTION.ARRIVE:
       p.tx = p.px;
       p.ty = p.py;
       break;
-    case ACTION.PRESS:
+    case ACTION.PRESS: {
       p.tx = b.x;
       p.ty = b.y;
+      // Near the own goal the presser closes the shooter down from the goal side: `pressGoalGap` m from the ball
+      // toward the goal centre, so the shot has to go through him (`goalSide.pressGoalDist`, 0 = off).
+      const gs = state.k.weights.goalSide;
+      if (gs !== undefined && gs.pressGoalDist > 0) {
+        const gx = state.attackDir(p.team) > 0 ? 0 : PITCH_LENGTH;
+        const dx = gx - b.x;
+        const dy = GOAL_Y - b.y;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        if (len < gs.pressGoalDist && len > gs.pressGoalGap) {
+          p.tx = b.x + (dx / len) * gs.pressGoalGap;
+          p.ty = b.y + (dy / len) * gs.pressGoalGap;
+        }
+      }
       break;
+    }
     case ACTION.CHASE:
       p.tx = b.x + b.vx * 0.5;
       p.ty = b.y + b.vy * 0.5;
@@ -300,9 +317,9 @@ export function passScore(state, p, r, line) {
   let ax = r.x;
   let ay = r.y;
   if (passKind === 'THROUGH' || r.pendingAction === ACTION.RUN) {
-    const t = dist / shape.speed;
-    ax += r.vx * t;
-    ay += r.vy * t;
+    const m = meetPoint(state, p, r, shape.speed);
+    ax = m.x;
+    ay = m.y;
     ax = ax < 0 ? 0 : ax > PITCH_LENGTH ? PITCH_LENGTH : ax;
     ay = ay < 0 ? 0 : ay > PITCH_WIDTH ? PITCH_WIDTH : ay;
   }
@@ -313,6 +330,9 @@ export function passScore(state, p, r, line) {
   const margin = passInterceptMargin(state, p, ax, ay, shape.speed, shape.peak === 0);
   score += d.w.pass.tti * sigmoid(margin / d.tti.marginScale);
   score += d.w.pass.xt * (xT(along(state, team, ax), ay) - xT(along(state, team, p.x), p.y));
+  // The arriving midfielder: a lay-off to the cut-back edge holder (`attack.edgePass`).
+  const ea = k.attack;
+  if (ea !== undefined && ea.edgePass !== 0 && state.teams[team].boxPlayer[3] === r.index) score += ea.edgePass;
   if (looksOffside(state, p, r, line)) score -= d.offsidePenalty;
   return score;
 }
@@ -431,20 +451,31 @@ export function shotUtility(state, p, pressure) {
     if (along(state, team, q.x) > myAlong && Math.abs(q.y - p.y) < 8) between++;
   }
   const est = xgModel({ distance: dGoal, angle: angleToPosts(p.x, p.y, gx, GOAL_Y, HALF_GOAL), isHeader: false, defendersInCone: cone, assistType: 'none' }, state.config.xg.logistic);
+  // How much a body in the way puts the shooter off (`coneMul` of the model's defender term; 1 = all of it): real
+  // shooters go through a defender, and about a quarter of top-league shots are blocked.
+  const cm = w.coneMul ?? 1;
+  const seen = cm === 1 || cone === 0 ? est : xgModel({ distance: dGoal, angle: angleToPosts(p.x, p.y, gx, GOAL_Y, HALF_GOAL), isHeader: false, defendersInCone: cone * cm, assistType: 'none' }, state.config.xg.logistic);
   // Shot appetite: a flat bias inside shooting range; game state moves it (a side
   // protecting a lead shoots less, a side chasing the game more, increasingly as
   // the match goes on).
-  let score = w.bias + gameStateBias(state, team) + w.xg * est;
+  let score = w.bias + gameStateBias(state, team) + w.xg * seen;
+  // Wingers cut inside and shoot (`wingShot`, anywhere in range).
+  if (p.cold.role === 'W') score += w.wingShot ?? 0;
   const inBox = inAttackingBox(state, team, p.x, p.y);
   const oneOnOne = inBox && between === 0;
   if (inBox) {
-    score += (w.box ?? 0) * est;
+    score += (w.box ?? 0) * seen;
     if (cone === 0) score += (w.clearLane ?? 0) + (w.boxFree ?? 0) * (1 - pressure);
     if (oneOnOne) score += w.oneOnOne ?? 0;
   } else if (w.longRange !== undefined) {
     const raw = (n(getEffectiveAttribute(p, 'technique', state.k)) + n(getEffectiveAttribute(p, 'finishing', state.k))) / 2;
     const skill = raw < 0 ? 0 : raw > 1 ? 1 : raw;
     score -= w.longRange * (1 - (w.longRangeSkill ?? 0) * (1 - pressure) * skill);
+    // A shot from distance is a real option for a player with time and technique (`longBonus`, half of it for
+    // anybody): about a third of top-league shots come from outside the box.
+    score += (w.longBonus ?? 0) * (0.5 + 0.5 * (1 - pressure) * skill);
+    // Midfielders arriving from deep take on the shot from the edge (`longMF`).
+    if (p.cold.role === 'MF') score += w.longMF ?? 0;
   }
   return { score, xg: est, cone, inBox, oneOnOne };
 }
@@ -589,6 +620,34 @@ export function decideCarrier(state, p) {
         if (j > bestJump) {
           bestJump = j;
           target = i;
+        }
+      }
+      const plan = k.attack;
+      if (plan !== undefined && plan.crossToSlot > 0) {
+        const bp = state.teams[team].boxPlayer;
+        // From the byline inside the width of the box: the pull-back along the ground to the cut-back edge.
+        const edge = bp[3];
+        if (edge >= 0 && along(state, team, p.x) >= plan.bylineAlong && !looksOffside(state, p, state.players[edge], line) && opponentToSegment(state, team, p.x, p.y, state.players[edge].x, state.players[edge].y) >= plan.cutbackLane) {
+          launchPass(state, p, edge, 'SHORT');
+          break;
+        }
+        // Otherwise (`crossToSlot` 2) the cross goes into the space of the best-placed holder of the spot or a post
+        // (most room from the defenders, then the better header and finisher), and they attack it.
+        let slot = -1;
+        let bestRoom = -Infinity;
+        for (let s2 = 0; s2 < (plan.crossToSlot >= 2 ? 3 : 0); s2++) {
+          const q = bp[s2] >= 0 ? state.players[bp[s2]] : null;
+          if (q === null || looksOffside(state, p, q, line)) continue;
+          const room = Math.min(nearestOpponent(state, team, q.x, q.y), 4) + 0.05 * (getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'finishing', state.k));
+          if (room > bestRoom) {
+            bestRoom = room;
+            slot = s2;
+          }
+        }
+        if (slot >= 0) {
+          const q = state.players[bp[slot]];
+          launchPass(state, p, q.index, 'CROSS', '', q.px, q.py, true);
+          break;
         }
       }
       launchPass(state, p, target, 'CROSS', '', gx === 0 ? 11 : PITCH_LENGTH - 11, GOAL_Y);

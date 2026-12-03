@@ -145,6 +145,63 @@ function offsideLine(state, team) {
   return second;
 }
 
+const meetOut = { x: 0, y: 0 };
+/**
+ * Where a ball played now at `speed` meets a runner (`attack.meetPoint` > 0): the runner keeps going along his line
+ * (toward his run target if on a RUN, else his velocity) at `attack.meetSpeed`, and the ball and runner arrive
+ * together (three fixed-point steps), stopping `attack.meetGoalGap` m short of the goal line; `meetPoint` blends from
+ * the old lead toward that point. At 0, the old lead:
+ * the receiver's velocity times the ball's flight time to his feet.
+ * @param {import('../state/MatchState.js').MatchState} state
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} p passer
+ * @param {import('../state/PlayerMatchState.js').PlayerMatchState} r runner
+ * @param {number} speed ball speed (m/s)
+ * @returns {{x: number, y: number}} shared scratch object
+ */
+export function meetPoint(state, p, r, speed) {
+  const a = state.k.weights.attack;
+  const d0 = Math.sqrt((r.x - p.x) * (r.x - p.x) + (r.y - p.y) * (r.y - p.y));
+  const t0 = d0 / speed;
+  const oldX = r.x + r.vx * t0;
+  const oldY = r.y + r.vy * t0;
+  if (a === undefined || a.meetPoint <= 0) {
+    meetOut.x = oldX;
+    meetOut.y = oldY;
+    return meetOut;
+  }
+  let ux = r.vx;
+  let uy = r.vy;
+  if (r.pendingAction === ACTION.RUN) {
+    ux = r.px - r.x;
+    uy = r.py - r.y;
+  }
+  const len = Math.sqrt(ux * ux + uy * uy);
+  if (len < 1e-6) {
+    meetOut.x = oldX;
+    meetOut.y = oldY;
+    return meetOut;
+  }
+  ux /= len;
+  uy /= len;
+  let t = t0;
+  let x = r.x;
+  let y = r.y;
+  for (let i = 0; i < 3; i++) {
+    x = r.x + ux * a.meetSpeed * t;
+    y = r.y + uy * a.meetSpeed * t;
+    t = Math.sqrt((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y)) / speed;
+  }
+  const lo = a.meetGoalGap;
+  const hi = PITCH_LENGTH - a.meetGoalGap;
+  x = x < lo ? lo : x > hi ? hi : x;
+  y = y < 1 ? 1 : y > PITCH_WIDTH - 1 ? PITCH_WIDTH - 1 : y;
+  // `meetPoint` in (0, 1] blends from the old lead toward the full meeting point.
+  const w = a.meetPoint > 1 ? 1 : a.meetPoint;
+  meetOut.x = oldX + (x - oldX) * w;
+  meetOut.y = oldY + (y - oldY) * w;
+  return meetOut;
+}
+
 /**
  * Passes toward a team-mate (or `receiverIdx = -1` for a ball into an area).
  * Returns false when the pass was offside and play was stopped.
@@ -155,13 +212,15 @@ function offsideLine(state, team) {
  * @param {string} [restartKind] the restart this delivers, or '' for open play
  * @param {number} [aimX] destination when there is no receiver
  * @param {number} [aimY]
+ * @param {boolean} [toPoint] aim at (aimX, aimY) even with a receiver (a cross into space; the receiver runs onto it)
  * @returns {boolean}
  */
-export function launchPass(state, p, receiverIdx, kind, restartKind = '', aimX = 0, aimY = 0) {
+export function launchPass(state, p, receiverIdx, kind, restartKind = '', aimX = 0, aimY = 0, toPoint = false) {
   const k = state.k.weights;
   const r = receiverIdx >= 0 ? state.players[receiverIdx] : null;
-  const tx = r ? r.x : aimX;
-  const ty = r ? r.y : aimY;
+  // `toPoint`: a delivery into space (a cross to a box slot) aims at (aimX, aimY) and the receiver runs onto it.
+  const tx = r && !toPoint ? r.x : aimX;
+  const ty = r && !toPoint ? r.y : aimY;
   const dist = Math.sqrt((tx - p.x) * (tx - p.x) + (ty - p.y) * (ty - p.y));
   const shape = k.ball.kinds[kind === 'GK_THROW' ? 'SHORT' : kind === 'GK_KICK' ? 'LONG' : kind];
   const lofted = !GROUND_KINDS.has(kind);
@@ -171,9 +230,9 @@ export function launchPass(state, p, receiverIdx, kind, restartKind = '', aimX =
   let ax = tx;
   let ay = ty;
   if (kind === 'THROUGH' && r) {
-    const t = dist / shape.speed;
-    ax += r.vx * t;
-    ay += r.vy * t;
+    const m = meetPoint(state, p, r, shape.speed);
+    ax = m.x;
+    ay = m.y;
   }
   if (!passOut.accurate) {
     const mag = passOut.errM + 2;
@@ -330,7 +389,7 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
   }
   const vAim = header ? s.headS0 + s.headS1 * nSkill : s.s0 + s.s1 * nSkill;
   const pressure = penalty ? 0 : pressureAt(state, team, p.x, p.y, k.decision.features.pressureDist);
-  shotPlacement(skill, getEffectiveAttribute(p, 'composure', state.k), pressure, aimY, aimZ, vAim, k, nextFloat(state.rng), nextFloat(state.rng), placeOut, k.morale.shotRadius * p.moraleLevel * (penalty ? 1 : 0.5 + pressure), distance, penalty ? k.penalty.r0 : s.r0);
+  shotPlacement(skill, getEffectiveAttribute(p, 'composure', state.k), pressure, aimY, aimZ, vAim, k, nextFloat(state.rng), nextFloat(state.rng), placeOut, k.morale.shotRadius * p.moraleLevel * (penalty ? 1 : 0.5 + pressure), distance, penalty ? k.penalty.r0 : s.r0, penalty ? 0.5 : (s.skillAcc ?? 0.5));
   const goalY = placeOut.goalY;
   const goalZ = placeOut.goalZ;
   const vShot = placeOut.vShot;
@@ -558,7 +617,10 @@ export function executeRestartAction(state, takerIdx, kind, direct) {
       const q = state.players[i];
       if (q.team !== team || i === takerIdx || q.isKeeper === 1) continue;
       if (!inAttackingBox(state, team, q.x, q.y)) continue;
-      const reachScore = getEffectiveAttribute(q, 'jumpingReach', state.k) + getEffectiveAttribute(q, 'finishing', state.k);
+      // A delivery goes to an area, not a name: `targetFinishing` weighs finishing against the jump, and
+      // `targetNoise` (attribute points) lets whoever attacks the ball best on the day win it (0 = always the best).
+      const spk = state.k.weights.setPieces;
+      const reachScore = getEffectiveAttribute(q, 'jumpingReach', state.k) + (spk.targetFinishing ?? 1) * getEffectiveAttribute(q, 'finishing', state.k) + ((spk.targetNoise ?? 0) > 0 ? spk.targetNoise * nextFloat(state.rng) : 0);
       if (reachScore > bestReach) {
         bestReach = reachScore;
         target = i;

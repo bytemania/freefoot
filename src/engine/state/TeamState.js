@@ -36,6 +36,8 @@ export class TeamState {
     this.supportPlayer = [-1, -1];
     this.supportX = [0, 0];
     this.supportY = [0, 0];
+    /** Who holds each box slot of the attack plan (near post, spot, far post, cut-back edge; -1 = nobody). */
+    this.boxPlayer = [-1, -1, -1, -1];
     /** In-play stoppage windows in which the team has made substitutions (half-time does not count). */
     this.subWindows = 0;
     /** Whether the stoppage now under way already counts as one of the team's substitution windows. */

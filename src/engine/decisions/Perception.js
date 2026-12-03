@@ -18,6 +18,8 @@ export const ACTION = Object.freeze({
   KEEPER: 7,
   /** A run in behind or an overlap: to (px, py) at chasing speed. */
   RUN: 8,
+  /** A midfielder arriving from deep (second line): to (px, py) at `attack.arriveFraction` of top speed. */
+  ARRIVE: 9,
 });
 
 export const GOAL_Y = PITCH_WIDTH / 2;

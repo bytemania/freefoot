@@ -179,7 +179,7 @@ setPieces:
   KICK_OFF: {seconds: 3, attackBoxPlayers: 0, defendBoxPlayers: 0, wall: 0, minDistance: 9.15}
   THROW_IN: {seconds: 3, attackBoxPlayers: 0, defendBoxPlayers: 0, wall: 0, minDistance: 2}
   GOAL_KICK: {seconds: 4, attackBoxPlayers: 0, defendBoxPlayers: 0, wall: 0, minDistance: 9.15}
-  CORNER: {seconds: 6, attackBoxPlayers: 4, defendBoxPlayers: 6, wall: 0, minDistance: 9.15}
+  CORNER: {seconds: 14, attackBoxPlayers: 4, defendBoxPlayers: 6, wall: 0, minDistance: 9.15}
   FREE_KICK: {seconds: 5, attackBoxPlayers: 3, defendBoxPlayers: 5, wall: 3, minDistance: 9.15}
   PENALTY: {seconds: 6, attackBoxPlayers: 0, defendBoxPlayers: 0, wall: 0, minDistance: 9.15}
   DROP_BALL: {seconds: 3, attackBoxPlayers: 0, defendBoxPlayers: 0, wall: 0, minDistance: 4}

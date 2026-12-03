@@ -162,7 +162,7 @@ test('penalty: an average taker against an average keeper scores about 76%, abou
       for (let i = 0; i <= 40; i++) {
         for (let j = 0; j <= 40; j++) {
           n++;
-          shotPlacement(finishing, composure, 0, side * (3.66 - p.aimInset), p.aimZ, vAim, k, i / 40, j / 40, place, 0, 11, p.r0);
+          shotPlacement(finishing, composure, 0, side * (3.66 - p.aimInset), p.aimZ, vAim, k, i / 40, j / 40, place, 0, 11, p.r0, 0.5);
           if (!place.onTarget) continue;
           const placement = Math.min(1, Math.max(Math.abs(place.goalY) / 3.66, place.goalZ / 2.44));
           penaltySaveOutcome(reflexes, oneOnOnes, placement, place.vShot, 1, k, 0.5, save);

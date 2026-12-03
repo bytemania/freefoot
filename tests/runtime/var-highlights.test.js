@@ -37,7 +37,7 @@ test('VAR_CHECK is a highlight trigger; VAR_DECISION is not (it is reached live)
 });
 
 test('Auto Highlights catches a VAR check during fast-forward: 1x pre-roll, live review, no spoiler before VAR_DECISION', () => {
-  const ctrl = new MatchController({ input: makeInput(7), config: RED_ONLY, mode: 'auto_highlights', schedule: () => 1, cancelSchedule: () => {} });
+  const ctrl = new MatchController({ input: makeInput(8), config: RED_ONLY, mode: 'auto_highlights', schedule: () => 1, cancelSchedule: () => {} });
   ctrl.play();
   const s = ctrl.engine.state;
   let checkFrame = null;
