@@ -461,6 +461,9 @@ export function shotUtility(state, p, pressure) {
   let score = w.bias + gameStateBias(state, team) + w.xg * seen;
   // Wingers cut inside and shoot (`wingShot`, anywhere in range).
   if (p.cold.role === 'W') score += w.wingShot ?? 0;
+  // Strikers pass more to arriving team-mates (`stShot`, usually <= 0); full-backs take on the shot (`fbShot`).
+  else if (p.cold.role === 'ST') score += w.stShot ?? 0;
+  else if (p.cold.role === 'FB') score += w.fbShot ?? 0;
   const inBox = inAttackingBox(state, team, p.x, p.y);
   const oneOnOne = inBox && between === 0;
   if (inBox) {

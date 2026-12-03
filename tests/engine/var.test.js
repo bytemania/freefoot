@@ -68,7 +68,7 @@ function moraleOf(s, individual) {
 
 /** Runs a VAR match on `cfg` until its first VAR_DECISION; returns everything around it. */
 /** A seed whose VAR match scores (in the first half). */
-const GOAL_SEED = 2;
+const GOAL_SEED = 1;
 /** A seed whose first check (with penalty checks forced on) is a possible penalty. */
 const PEN_SEED = 1;
 

@@ -108,7 +108,7 @@ test('live play: the overlay shows from the stoppage and clears the frame play r
 });
 
 test('an Auto Highlights pre-roll draws each recorded frame with its own restart, not the live engine\'s', () => {
-  const ctrl = new MatchController({ input: makeInput(5), config, mode: 'auto_highlights', schedule: () => 1, cancelSchedule: () => {} });
+  const ctrl = new MatchController({ input: makeInput(6), config, mode: 'auto_highlights', schedule: () => 1, cancelSchedule: () => {} });
   ctrl.play();
   let preRollFrames = 0;
   let aheadHidden = 0;

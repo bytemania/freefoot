@@ -443,7 +443,10 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
         const tt = (sp.t0 * flat) / (vShot > 0.5 ? vShot : 0.5);
         const zHit = z0 + shotVz0 * tt - 0.5 * (k.ball.gravity + shotDip) * tt * tt;
         if (zHit > k.contest.bodyHeight) continue;
-        if (nextFloat(bodyRandom(state.seed, state.tick, i)) >= k.contest.shotBodyP) continue;
+        // Better-positioned, braver defenders get their body in the way more often (`shotBodySkill`).
+        const bodyAttr = (getEffectiveAttribute(q, 'positioning', state.k) + getEffectiveAttribute(q, 'bravery', state.k)) / 2;
+        const bodyP = k.contest.shotBodyP * (1 + (k.contest.shotBodySkill ?? 0) * ((bodyAttr - (k.contest.shotBodyRef ?? 10.5)) / 9.5));
+        if (nextFloat(bodyRandom(state.seed, state.tick, i)) >= bodyP) continue;
         bestT = sp.t0;
         blocker = i;
         impactZ = clamp(zHit, 0, 2.2);
@@ -513,7 +516,7 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
     const nx = dx - dy * tilt;
     const ny = dy + dx * tilt;
     const nl = Math.sqrt(nx * nx + ny * ny);
-    launchProjectile(state, q.x, q.y, q.x + nx / nl, q.y + ny / nl, vShot * (behind ? 0.45 : 0.3), 1.4, 0, blocker, clamp(impactZ, 0.05, 2.2));
+    launchProjectile(state, q.x, q.y, q.x + nx / nl, q.y + ny / nl, vShot * (behind ? 0.45 : s.blockBackSpeed ?? 0.3), s.blockLift ?? 1.4, 0, blocker, clamp(impactZ, 0.05, 2.2));
     b.touchTick = state.tick;
     return;
   }
@@ -608,6 +611,26 @@ export function executeRestartAction(state, takerIdx, kind, direct) {
   if (kind === 'FREE_KICK' && direct && toGoal <= wideFkDist) {
     launchShot(state, p, { freeKick: true });
     return;
+  }
+  // Short corner (`setPieces.shortCornerP`): played to the nearest team-mate outside the box, within
+  // `shortCornerDist`, who builds the attack from there; otherwise the delivery below.
+  const spw = state.k.weights.setPieces;
+  if (kind === 'CORNER' && (spw.shortCornerP ?? 0) > 0 && nextFloat(state.rng) < spw.shortCornerP) {
+    let mate = -1;
+    let best = (spw.shortCornerDist ?? 25) * (spw.shortCornerDist ?? 25);
+    for (const i of state.onPitchList) {
+      const q = state.players[i];
+      if (q.team !== team || i === takerIdx || q.isKeeper === 1 || inAttackingBox(state, team, q.x, q.y)) continue;
+      const d2 = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+      if (d2 < best) {
+        best = d2;
+        mate = i;
+      }
+    }
+    if (mate >= 0) {
+      launchPass(state, p, mate, 'SHORT', kind);
+      return;
+    }
   }
   if (kind === 'CORNER' || (kind === 'FREE_KICK' && along(state, team, p.x) > 70 && toGoal > wideFkDist)) {
     // Delivery into the box: the best-placed team-mate, or the penalty spot.

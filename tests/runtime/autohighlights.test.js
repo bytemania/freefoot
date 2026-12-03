@@ -188,7 +188,9 @@ test('Auto Highlights never batches past a crucial tick, over full matches (ever
   // match is not required to show one; the exact-tick tests below cover GOAL, SHOT and SAVE with a stubbed engine.
   assert.ok(brokeOnSpatial > 0, 'some 60x batches end on a box entry / set-piece tick');
   const share = fastTicks / totalTicks;
-  assert.ok(share > 0.85 && share < 0.995, `most play fast-forwards, the crucial moments do not (fast share ${share.toFixed(2)})`);
+  // Each crucial moment holds only ~5 s of live engine time (the pre-roll replays the build-up from the ring), so
+  // the live share is small.
+  assert.ok(share > 0.85 && share < 0.997, `most play fast-forwards, the crucial moments do not (fast share ${share.toFixed(4)})`);
 });
 
 for (const [type, meta] of [

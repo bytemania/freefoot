@@ -132,6 +132,12 @@
                 },
                 "wingShot": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "stShot": {
+                  "$ref": "#/$defs/coefficient"
+                },
+                "fbShot": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [
@@ -612,6 +618,12 @@
         },
         "skillAcc": {
           "$ref": "#/$defs/coefficient"
+        },
+        "blockBackSpeed": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "blockLift": {
+          "$ref": "#/$defs/coefficient"
         }
       },
       "required": [
@@ -854,6 +866,12 @@
           "$ref": "#/$defs/coefficient"
         },
         "receiveBehindP": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "shotBodySkill": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "shotBodyRef": {
           "$ref": "#/$defs/coefficient"
         }
       },
@@ -1348,6 +1366,12 @@
           "$ref": "#/$defs/coefficient"
         },
         "cbUp": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "shortCornerP": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "shortCornerDist": {
           "$ref": "#/$defs/coefficient"
         }
       },
