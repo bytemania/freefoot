@@ -12,6 +12,9 @@
         },
         "majorSavePsxg": {
           "type": "number"
+        },
+        "chanceXg": {
+          "type": "number"
         }
       },
       "required": [

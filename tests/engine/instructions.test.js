@@ -133,7 +133,7 @@ test('MatchInput rejects unknown instructions or options', () => {
 });
 
 test('SET_INSTRUCTIONS: validated, waits in play, a newer one replaces it, and it is carried out at the next stoppage', () => {
-  const { engine, s } = scene(3);
+  const { engine, s } = scene(1);
   const send = (instructions) => engine.applyCommand({ issuer: 'human', type: 'SET_INSTRUCTIONS', teamIndex: 0, payload: { instructions } });
   assert.equal(send({ tempo: 'warp' }).code, 'UNKNOWN_OPTION');
   assert.equal(send({ pace: 'fast' }).code, 'UNKNOWN_INSTRUCTION');

@@ -53,7 +53,7 @@ test('Best Moments fast-forward caps at ffMaxTicksPerFrame under a fake clock', 
 test('Best Moments replay leaves live engine hash unchanged, rejects commands during REPLAY, and pauses at replayEndTick', () => {
   let fakeTime = 0;
   const ctrl = new MatchController({
-    input: makeInput(1),
+    input: makeInput(2),
     config,
     mode: 'best_moments',
     now: () => (fakeTime += 0.001),

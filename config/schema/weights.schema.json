@@ -132,6 +132,12 @@
                 },
                 "wingShot": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "stShot": {
+                  "$ref": "#/$defs/coefficient"
+                },
+                "fbShot": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [

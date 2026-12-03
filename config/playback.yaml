@@ -2,6 +2,7 @@
 highlights:
   bigChanceXg: 0.32
   majorSavePsxg: 0.35
+  chanceXg: 0.15               # any shot (blocked, saved or wide) at least this good is a highlight
 ring:
   leadUpTicks: 300
   postRollTicks: 40

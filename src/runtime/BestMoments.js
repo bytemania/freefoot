@@ -13,7 +13,8 @@ import { PITCH_LENGTH } from '../engine/state/MatchState.js';
 import { TICKS_PER_SECOND } from '../engine/TickConfig.js';
 
 /**
- * Whether an event qualifies as a Best Moments highlight trigger (design G6, §14).
+ * Whether an event qualifies as a Best Moments highlight trigger (design G6, §14). A shot counts from
+ * `highlights.chanceXg`, whatever happened to it: a last-ditch block or a near miss is a moment too.
  * @param {any} ev
  * @param {any} config
  * @returns {boolean}
@@ -28,7 +29,7 @@ export function isHighlightTrigger(ev, config) {
     case 'VAR_CHECK':
       return true;
     case 'SHOT':
-      return ev.meta?.result === 'WOODWORK' || (ev.meta?.xg ?? 0) >= hi.bigChanceXg;
+      return ev.meta?.result === 'WOODWORK' || (ev.meta?.xg ?? 0) >= (hi.chanceXg ?? hi.bigChanceXg);
     case 'SAVE':
       return (ev.meta?.psxg ?? 0) >= hi.majorSavePsxg;
     default:

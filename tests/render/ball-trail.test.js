@@ -111,7 +111,7 @@ test('a goal at the x = 0 end and a ball that crossed the line on its own (no sh
 });
 
 test('a real goal: its cue carries the strike and the point it crossed the line, inside the goal mouth', () => {
-  const seed = 5;
+  const seed = 6;
   const home = generateSquad('A', (seed ^ 0xa5a5a5a5) >>> 0, config, { side: 'home', controlledBy: 'ai' });
   const away = generateSquad('A', (seed ^ 0x5a5a5a5a) >>> 0, config, { side: 'away', controlledBy: 'ai' });
   const ctrl = new MatchController({ input: { v: 1, seed, configHash, home, away }, config, mode: 'full', schedule: () => 1, cancelSchedule: () => {} });
