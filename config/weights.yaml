@@ -33,7 +33,7 @@ decision:
       skill: {value: 0.45, initial: false}
     shot:
       xg: {value: 0.75, initial: false}
-      bias: {value: 0.12, initial: false}
+      bias: {value: 0.06, initial: false}
       # Shot propensity by location (CarrierDecision.js shotUtility): inside the
       # opponent's box +box x xG (good chances are taken decisively, tight angles
       # are not), +clearLane with an empty shooting cone, +oneOnOne with no
@@ -41,7 +41,8 @@ decision:
       # longRangeSkill x space x technique/finishing; then +longBonus x (0.5 + 0.5 x space x technique/finishing),
       # so about a third of shots come from distance, as in the top leagues, mostly by players with time and skill.
       box: {value: 1.2, initial: false}
-      longMF: {value: 0.4, initial: false}  # extra outside-the-box shot score for a midfielder
+      wingShot: {value: 0.2, initial: false}  # shot score bonus for a winger (cutting inside to shoot)
+      longMF: {value: 0.6, initial: false}  # extra outside-the-box shot score for a midfielder
       coneMul: {value: 0, initial: false}  # share of the xG defender term the shooter weighs (1 = all)
       clearLane: {value: 0.03, initial: false}
       oneOnOne: {value: 0.05, initial: false}
@@ -151,9 +152,9 @@ aerial:
 shot:
   r2: {value: 1.4, initial: false}  # error radius growth per 11 m beyond the penalty spot
   blockBehindP: {value: 0.35, initial: false}  # a blocked shot carries on wide of goal
-  r0: {value: 2.15, initial: false}
+  r0: {value: 2.35, initial: false}
   r1: {value: 0.8, initial: false}
-  skillAcc: {value: 0.95, initial: false}  # share of the error radius a top finisher removes
+  skillAcc: {value: 1.0, initial: false}  # share of the error radius a top finisher removes
   postWidth: {value: 0.12, initial: true}
   thetaFar: {value: 0.35, initial: true}
   aimZ: {value: 0.5, initial: true}

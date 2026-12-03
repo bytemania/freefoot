@@ -459,6 +459,8 @@ export function shotUtility(state, p, pressure) {
   // protecting a lead shoots less, a side chasing the game more, increasingly as
   // the match goes on).
   let score = w.bias + gameStateBias(state, team) + w.xg * seen;
+  // Wingers cut inside and shoot (`wingShot`, anywhere in range).
+  if (p.cold.role === 'W') score += w.wingShot ?? 0;
   const inBox = inAttackingBox(state, team, p.x, p.y);
   const oneOnOne = inBox && between === 0;
   if (inBox) {

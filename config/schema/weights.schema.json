@@ -129,6 +129,9 @@
                 },
                 "longMF": {
                   "$ref": "#/$defs/coefficient"
+                },
+                "wingShot": {
+                  "$ref": "#/$defs/coefficient"
                 }
               },
               "required": [

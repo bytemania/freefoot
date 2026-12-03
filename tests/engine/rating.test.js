@@ -157,7 +157,8 @@ test('individual morale moves with the player’s own actions, tempered by compo
 });
 
 test('a full match: every rating stays in 0-10, morale in 0-100, both copied into the RenderSnapshot and kept by save/restore', () => {
-  // Morale spreads with goals, so use the first sample match with at least two (a 0-0 leaves it near the base).
+  // Morale spreads with the match's events (goals, ratings): use the first sample match where it has (a quiet 0-0
+  // leaves everybody near the base); the assertion below still fails if none of ten does.
   let engine = MatchEngine.create(sampleInput(1), config);
   for (let seed = 1; seed <= 10; seed++) {
     if (seed > 1) engine = MatchEngine.create(sampleInput(seed), config);
@@ -172,7 +173,7 @@ test('a full match: every rating stays in 0-10, morale in 0-100, both copied int
         }
       }
     }
-    if (engine.state.teams[0].score + engine.state.teams[1].score >= 2) break;
+    if (new Set(engine.state.players.map((p) => Math.round(p.morale))).size > 4) break;
   }
   assert.equal(engine.state.restart.state, 'FULL_TIME', 'the match was played to the end');
   const s = engine.state;
