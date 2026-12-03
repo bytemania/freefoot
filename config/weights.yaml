@@ -151,8 +151,10 @@ aerial:
 
 shot:
   r2: {value: 1.4, initial: false}  # error radius growth per 11 m beyond the penalty spot
-  blockBehindP: {value: 0.35, initial: false}  # a blocked shot carries on wide of goal
-  r0: {value: 2.35, initial: false}
+  blockBehindP: {value: 0.2, initial: false}  # a blocked shot carries on wide of goal
+  blockBackSpeed: {value: 0.1, initial: false}  # rebound speed off the blocker, as a fraction of the shot's
+  blockLift: {value: 0.3, initial: false}  # rebound's vertical speed (m/s)
+  r0: {value: 1.95, initial: false}
   r1: {value: 0.8, initial: false}
   skillAcc: {value: 1.0, initial: false}  # share of the error radius a top finisher removes
   postWidth: {value: 0.12, initial: true}
@@ -233,7 +235,9 @@ contest:
   bodyGraceTicks: {value: 6, initial: true}
   bodyKeep: {value: 0.45, initial: false}
   bodyScatter: {value: 0.9, initial: false}
-  shotBodyP: {value: 0.45, initial: false}
+  shotBodyP: {value: 0.5, initial: false}
+  shotBodySkill: {value: 1.5, initial: false}  # how much positioning + bravery scale shotBodyP (0 = not at all)
+  shotBodyRef: {value: 13.1, initial: false}  # positioning + bravery average where shotBodyP applies as is (an 80-rated side's defenders and midfielders)
   # Contested reception (resolve/contacts.js contestReception): the nearest outfield opponent within receiveRadius m
   # of an arriving pass challenges for it (0 = off): sigmoid(receiveC0 + receiveC1 (positioning - receiver firstTouch)
   # + receiveGoalSide when goal-side). Won in the defender's own box it is cleared, elsewhere intercepted.

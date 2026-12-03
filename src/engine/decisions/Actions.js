@@ -443,7 +443,10 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
         const tt = (sp.t0 * flat) / (vShot > 0.5 ? vShot : 0.5);
         const zHit = z0 + shotVz0 * tt - 0.5 * (k.ball.gravity + shotDip) * tt * tt;
         if (zHit > k.contest.bodyHeight) continue;
-        if (nextFloat(bodyRandom(state.seed, state.tick, i)) >= k.contest.shotBodyP) continue;
+        // Better-positioned, braver defenders get their body in the way more often (`shotBodySkill`).
+        const bodyAttr = (getEffectiveAttribute(q, 'positioning', state.k) + getEffectiveAttribute(q, 'bravery', state.k)) / 2;
+        const bodyP = k.contest.shotBodyP * (1 + (k.contest.shotBodySkill ?? 0) * ((bodyAttr - (k.contest.shotBodyRef ?? 10.5)) / 9.5));
+        if (nextFloat(bodyRandom(state.seed, state.tick, i)) >= bodyP) continue;
         bestT = sp.t0;
         blocker = i;
         impactZ = clamp(zHit, 0, 2.2);
@@ -513,7 +516,7 @@ export function launchShot(state, p, { header = false, penalty = false, freeKick
     const nx = dx - dy * tilt;
     const ny = dy + dx * tilt;
     const nl = Math.sqrt(nx * nx + ny * ny);
-    launchProjectile(state, q.x, q.y, q.x + nx / nl, q.y + ny / nl, vShot * (behind ? 0.45 : 0.3), 1.4, 0, blocker, clamp(impactZ, 0.05, 2.2));
+    launchProjectile(state, q.x, q.y, q.x + nx / nl, q.y + ny / nl, vShot * (behind ? 0.45 : s.blockBackSpeed ?? 0.3), s.blockLift ?? 1.4, 0, blocker, clamp(impactZ, 0.05, 2.2));
     b.touchTick = state.tick;
     return;
   }
